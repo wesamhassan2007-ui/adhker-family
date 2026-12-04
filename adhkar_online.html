@@ -113,7 +113,7 @@ details.sec>summary{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size
 .pinrow{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 0;border-bottom:1px solid var(--line-l)}.pinrow .pv{font-family:'Reem Kufi',sans-serif;font-size:18px;letter-spacing:3px;direction:ltr;min-width:70px;text-align:center}.pinrow .row{flex-wrap:nowrap}.pinrow button{padding:8px 12px}
 .menu-list{display:flex;flex-direction:column;gap:8px}.menu-list button{display:flex;justify-content:space-between;align-items:center;min-height:56px;font-size:16px;text-align:start;border-radius:16px}
 #viewer{position:fixed;inset:0;z-index:95;background:#000d;display:flex;align-items:center;justify-content:center;padding:14px}#viewer img{max-width:100%;max-height:90vh;border-radius:12px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}#cel .cs,#cel .cmed{animation:none}}
 .darkcard .pat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .darkcard .beads{gap:3px}.darkcard .beads i{width:12px;height:12px}
 .rem{flex-wrap:wrap}.rem .info{flex:1 1 calc(100% - 64px)}.rem .info small{white-space:normal}.rem>.pill{margin-inline-start:auto}.rem>button{margin-inline-start:auto}.rem>.pill+button{margin-inline-start:0}
@@ -138,7 +138,7 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 .sgrid{width:100%;max-width:360px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}.sbig{border-radius:34px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:150px;font-family:'Reem Kufi',sans-serif;font-size:26px;border:3px solid #E9D9AE;background:#fff;color:var(--lapis)}.sbig.s1{grid-column:1/-1;min-height:170px;background:var(--tq);border-color:var(--tq);color:#fff;font-size:34px}.sbig.s3{color:var(--gold-d)}.sbig.s3 svg{width:58px;height:58px}.sfoot{margin-top:26px;color:#6B5320;font-size:17px}
 /* الاحتفال */
 #cel{position:fixed;inset:0;z-index:85;background:var(--deep);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px;text-align:center;overflow:hidden}#cel h1{color:#FFD56B;font-size:clamp(30px,9vw,40px);margin:6px 0 0}#cel p{margin:0;font-size:18px;color:#DDE5F6}
-#cel .cs{position:absolute;opacity:.8;animation:pop .7s ease-out both}.cmed{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#D6A94059,#D6A94000 70%);display:grid;place-items:center;animation:pop .6s ease-out both}.cmed svg{width:130px;height:130px}
+#cel .cs{position:absolute;opacity:.8;animation:pop .7s ease-out both}.cmed{width:170px;height:170px;border-radius:50%;background:radial-gradient(circle,#D6A94059,#D6A94000 70%);display:grid;place-items:center;animation:pop .6s ease-out both}.cmed svg{width:130px;height:130px}.cmed.gift{font-size:86px}
 .cpts{min-height:44px;padding:6px 18px;border-radius:22px;background:var(--gold);color:#2B1F05;font-family:'Reem Kufi',sans-serif;font-size:22px;display:grid;place-items:center}.cprog{width:min(300px,86vw);margin-top:16px;display:flex;flex-direction:column;gap:6px;align-items:center}.cprog small{color:#B9C6E4}.cbtn{margin-top:24px;width:min(300px,86vw);min-height:56px;border-radius:28px;background:#FFD56B;color:#2B1F05;border:none;font-family:'Reem Kufi',sans-serif;font-size:21px}
 @keyframes pop{from{transform:scale(.4);opacity:0}to{opacity:1}}
 /* القضاء */
@@ -311,7 +311,7 @@ function renderHero(){const hd=el('hdr');hd.classList.toggle('withphoto',!!famil
  let dt='';try{dt=new Intl.DateTimeFormat('ar-u-nu-latn',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date())}catch{}
  let hj='';try{hj=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{timeZone:TZ,day:'numeric',month:'long'}).format(new Date())}catch{}
  el('heroWho').innerHTML=`${avatars[user]?`<img class="hav" src="${avatars[user]}" alt="">`:`<span class="hav">${h(initial(user))}</span>`}<div style="min-width:0"><b>${hr<12?'صباح الخير':'مساء الخير'} يا ${h(user)}</b><small>${h(dt)}${hj?' · '+h(hj):''}</small></div>`}
-async function initializeFamily(credential){const g=++generation;if(unsubscribe){unsubscribe();unsubscribe=null}unsubMedia.forEach(f=>f());unsubMedia=[];cloudReady=false;familyRef=null;user=null;autoTried=false;el('app').classList.add('hidden');el('login').classList.add('hidden');
+async function initializeFamily(credential){const g=++generation;if(unsubscribe){unsubscribe();unsubscribe=null}unsubMedia.forEach(f=>f());unsubMedia=[];cloudReady=false;familyRef=null;user=null;autoTried=false;clearCelebration();el('app').classList.add('hidden');el('login').classList.add('hidden');
 if(!credential){db=empty();avatars={};familyPhoto=null;applyHero();el('familyAuth').classList.remove('hidden');el('nav').classList.add('hidden');renderHero();return}
 el('familyAuth').classList.add('hidden');status('جار التحميل…');
 try{
@@ -324,7 +324,7 @@ try{
  if(g!==generation)return;
  watchMedia(credential.uid,g);
  unsubscribe=onSnapshot(ref,snap=>{if(g!==generation)return;if(!snap.exists()){status('⚠️ بيانات الحساب غير موجودة');return}const wasReady=cloudReady,prevB=user?Object.keys(db.badges[user]||{}):[];db=normalize(snap.data());cloudReady=true;status('متصل');if(wasReady&&user&&isKid(user)){for(const b of Object.keys(db.badges[user]||{}))if(!prevB.includes(b)){const d=BADGES.find(x=>x[0]===b);if(d)celebrate('وسام جديد: '+d[1],'',0)}}
-   if(user){rerender();bcUpdate()}else{if(!autoTried){autoTried=true;let m=null;try{m=localStorage.getItem(LAST)}catch{}if(m&&MEMBERS.includes(m)&&db.pins[m]){enter(m)}else{el('login').classList.remove('hidden');drawPeople()}}else{el('login').classList.remove('hidden');drawPeople()}}
+   if(user){rerender();bcUpdate();maybeCelebrateGift()}else{if(!autoTried){autoTried=true;let m=null;try{m=localStorage.getItem(LAST)}catch{}if(m&&MEMBERS.includes(m)&&db.pins[m]){enter(m)}else{el('login').classList.remove('hidden');drawPeople()}}else{el('login').classList.remove('hidden');drawPeople()}}
    maybeSettle()},err=>{if(g===generation)fail(err)});
 }catch(e){if(g===generation)fail(e)}
 }
@@ -348,9 +348,9 @@ function rerenderNow(){if(!user)return;
 // ===== اختيار الشخص =====
 function drawPeople(){el('people').innerHTML=MEMBERS.map(m=>`<button class="${m===selected?'primary':''}" onclick="selectPerson('${m}')">${avatars[m]?`<img class="avatar" src="${avatars[m]}" alt="صورة ${h(m)}">`:`<span class="avatar placeholder">${h(initial(m))}</span>`}<span>${m}${isAdmin(m)?' 👑':''}</span></button>`).join('')}
 function selectPerson(m){if(!MEMBERS.includes(m))return;selected=m;drawPeople()}
-function enter(m){user=m;try{localStorage.setItem(LAST,m)}catch{}el('login').classList.add('hidden');el('app').classList.remove('hidden');el('nav').classList.remove('hidden');show('home')}
+function enter(m){user=m;try{localStorage.setItem(LAST,m)}catch{}el('login').classList.add('hidden');el('app').classList.remove('hidden');el('nav').classList.remove('hidden');show('home');maybeCelebrateGift()}
 async function login(){if(!cloudReady)return alert('انتظر تحميل البيانات');const p=el('pin').value;if(!/^\d{4}$/.test(p))return alert('أدخل 4 أرقام');if(db.pins[selected]&&db.pins[selected]!==p)return alert('رمز غير صحيح');if(!db.pins[selected]){if(!confirm('تعيين هذا الرمز لملف '+selected+'؟\nتنبيه: رمز PIN ليس بديلاً عن كلمة سر حساب العائلة.'))return;const sel=selected;const ok=await mutate(s=>{if(s.pins[sel]&&s.pins[sel]!==p)throw Error('سبق إعداد رمز مختلف لهذا الملف');s.pins[sel]=p});if(!ok)return;}el('pin').value='';enter(selected)}
-function logout(){if(bc)closeBC();user=null;try{localStorage.removeItem(LAST)}catch{}el('pin').value='';el('app').classList.add('hidden');el('nav').classList.add('hidden');renderHero();window.scrollTo(0,0);el('login').classList.remove('hidden');drawPeople()}
+function logout(){if(bc)closeBC();clearCelebration();user=null;try{localStorage.removeItem(LAST)}catch{}el('pin').value='';el('app').classList.add('hidden');el('nav').classList.add('hidden');renderHero();window.scrollTo(0,0);el('login').classList.remove('hidden');drawPeople()}
 function pendingAdmin(){return db.rewards.filter(r=>r.status==='req').length+db.subs.filter(x=>x.status==='pending').length+db.claims.filter(c=>c.status==='pending'&&(c.day===day()||c.tid)).length}
 function show(t){if(!user)return;const changed=view!==t;view=t;document.body.classList.toggle('kid',isKid(user));document.body.classList.toggle('simple',isSimple(user));renderHero();
  const offers=db.rewards.filter(r=>r.m===user&&r.status==='offer').length,adm=isAdmin(user)?pendingAdmin():0;
@@ -633,13 +633,29 @@ function renderSimpleHome(){const m=user,p=Number(db.points[m]||0),ws=weekStars(
  <p class="sfoot">بابا وماما فخوران بك</p></div>`}
 // ===== الاحتفال =====
 const celQ=[];
+const shownWalletGifts=new Set();
+function clearCelebration(){
+ celQ.length=0;
+ el('cel').classList.add('hidden');
+}
+function maybeCelebrateGift(){
+ if(!auth.currentUser||!cloudReady||!db.settings.familyWalletGiftAdded||
+    !WALLET_MEMBERS.includes(user)||!el('cel').classList.contains('hidden'))return;
+ const key=KEY+'|walletGiftSeen|'+auth.currentUser.uid+'|'+user;
+ if(shownWalletGifts.has(key))return;
+ try{if(localStorage.getItem(key))return}catch{}
+ shownWalletGifts.add(key);
+ try{localStorage.setItem(key,'1')}catch{}
+ celQ.push({gift:true,title:'بابا أضاف ٥ دولارات إلى رصيدك!',sub:'هدية من بابا'});
+ showCel();
+}
 function celebrate(title,sub,pts){if(!user||!isKid(user)){flash(title);return}celQ.push({title,sub,pts});if(el('cel').classList.contains('hidden'))showCel()}
-function showCel(){const c=celQ.shift();if(!c){el('cel').classList.add('hidden');return}const balance=walletBalance(db,user)+(c.pts||0);
+function showCel(){const c=celQ.shift();if(!c){el('cel').classList.add('hidden');maybeCelebrateGift();return}const balance=walletBalance(db,user)+(c.pts||0);
  const spots=[[8,8,22],[82,10,30],[15,30,16],[78,36,20],[5,50,26],[88,56,14],[38,6,14],[60,4,18],[22,66,14],[74,72,22],[10,84,18],[86,84,16],[46,62,12],[64,24,12]],cols=['#FFD56B','#3FB8AE','#FFFFFF','#D6A940'];
  el('cel').innerHTML=`${spots.map(([x,y,z],i)=>`<svg aria-hidden="true" class="cs" style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;transform:rotate(${i*23}deg);animation-delay:${(i%5)*.12}s" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6l6.1.9l-4.4 4.3l1 6.1L12 17l-5.4 2.9l1-6.1L3.2 9.5l6.1-.9z" fill="${cols[i%4]}"/></svg>`).join('')}
- <div class="cmed">${MEDAL(true)}</div><h1>ما شاء الله يا ${h(user)}</h1><p>${h(c.title)}</p><div class="row" style="justify-content:center">${c.pts?`<span class="cpts">+${c.pts}</span>`:''}${c.sub?`<span class="pill">${h(c.sub)}</span>`:''}</div>
- <div class="cprog"><small>${c.pts?'المحفظة بعد احتساب النقاط':'محفظتي'} · ${formatBalance(balance)}</small></div><button class="cbtn" onclick="showCel()">الحمد لله، التالي</button>`;
- el('cel').classList.remove('hidden');vib([60,40,60,40,160])}
+ <div class="cmed${c.gift?' gift':''}">${c.gift?'<span aria-hidden="true">🎁</span>':MEDAL(true)}</div><h1>${c.gift?'مفاجأة':'ما شاء الله'} يا ${h(user)}!</h1><p>${h(c.title)}</p><div class="row" style="justify-content:center">${c.pts?`<span class="cpts">+${c.pts}</span>`:''}${c.sub?`<span class="pill">${h(c.sub)}</span>`:''}</div>
+ <div class="cprog"><small>${c.pts?'المحفظة بعد احتساب النقاط':'محفظتي'} · ${formatBalance(balance)}</small></div><button class="cbtn" onclick="showCel()">${c.gift?'شكراً يا بابا!':'الحمد لله، التالي'}</button>`;
+ el('cel').classList.remove('hidden');el('cel').querySelector('.cbtn').focus();vib([60,40,60,40,160])}
 // ===== قضاء الصلاة (خاص) =====
 const QP=[['fajr','الصبح'],['dhuhr','الظهر'],['asr','العصر'],['maghrib','المغرب'],['isha','العشاء']];
 let qPend={},qTimer=null,qEditing=false;
