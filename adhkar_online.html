@@ -516,17 +516,27 @@ async function unbehave(m,bid){const t=day(),k=m+'|'+bid+'|'+t,prev=db.behaviorL
  if(!ok){db.behaviorLog[k]=prev;if(view==='admin')rerenderNow()}}
 async function manualPts(sign){const n=toNum(el('mpN').value),r=el('mpR').value.trim(),m=adminMember;if(!Number.isInteger(n)||n<1||n>100000)return alert('اكتب عدد النقاط');if(!r)return alert('اكتب السبب');const ok=await mutate(s=>{addPts(s,m,sign*n,(sign>0?'➕ ':'➖ ')+r,'manual')});if(ok){el('mpN').value='';el('mpR').value='';flash('تم')}}
 async function toggleSurah(m,i){const cur=(db.quran[m]||{})[i];if(cur&&!confirm('إلغاء تسجيل سورة '+SURAHS[i]+'؟'+(cur.p?' ستُخصم '+cur.p+' نقطة':'')))return;const mode=quranMode;await mutate(s=>{const q=s.quran[m]=isObj(s.quran[m])?{...s.quran[m]}:{};if(q[i]){if(q[i].p)addPts(s,m,-q[i].p,'↩️ إلغاء حفظ سورة '+SURAHS[i],'quran');delete q[i]}else{const p=mode==='new'?PTS.surah:0;q[i]={d:day(),p};if(p)addPts(s,m,p,'📖 حفظ سورة '+SURAHS[i],'quran')}});if(mode==='new'&&!cur)vib([60,40,120])}
-function applyFamilyWalletGift(s){
- if(s.settings.familyWalletGiftAdded)return;
- for(const m of WALLET_MEMBERS){
+function applyFamilyWalletGift(s,recipients){
+ const counts=isObj(s.settings.walletGiftCounts)?{...s.settings.walletGiftCounts}:{};
+ for(const m of recipients){
   s.wallet[m]=(Number(s.wallet[m])||0)+5;
-  logE(s,{m,d:0,usd:5,r:'هدية للمحفظة',k:'wallet'});
+  counts[m]=(Number(counts[m])||0)+1;
+  logE(s,{m,d:0,usd:5,r:'🎁 هدية من بابا',k:'wallet'});
  }
- s.settings.familyWalletGiftAdded=true;
+ s.settings.walletGiftCounts=counts;
 }
+let sendingWalletGift=false;
 async function addFamilyWalletGift(){
- if(!isAdmin(user)||db.settings.familyWalletGiftAdded)return;
- if(await mutate(applyFamilyWalletGift))flash('أُضيفت هدية 5 دولارات للأولاد ولماما');
+ if(user!=='بابا'||sendingWalletGift)return;
+ const selected=el('walletGiftRecipient').value;
+ if(selected!=='all'&&!WALLET_MEMBERS.includes(selected))return;
+ const recipients=selected==='all'?WALLET_MEMBERS:[selected];
+ const label=selected==='all'?'ماما وكل الأولاد':selected;
+ if(!confirm('إضافة ٥ دولارات لكل مستفيد من الهدية؟ '+label))return;
+ sendingWalletGift=true;
+ try{
+  if(await mutate(s=>applyFamilyWalletGift(s,recipients)))flash('أُضيفت هدية بابا إلى المحفظة 🎁');
+ }finally{sendingWalletGift=false}
 }
 async function payout(m){
  const dollars=toNum(el('po_'+m).value),cents=Math.round(dollars*100);
@@ -575,7 +585,7 @@ function renderAdmin(){if(!isAdmin(user))return;const t=day();
  html+=sec('task','المهام',`<label for="tIcon">الصورة (للصغار)</label><select id="tIcon" class="wide">${picOptions('')}</select><label for="tTitle">المهمة</label><input id="tTitle" class="wide" maxlength="120" placeholder="مثلاً: سقاية الزرع"><div class="row"><label style="flex:1">لمن<select id="tMember" class="wide">${MEMBERS.map(m=>`<option>${m}</option>`).join('')}</select></label><label style="flex:1">النوع<select id="tType" class="wide">${Object.entries(TTYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><div class="row"><label style="flex:1">النقاط<input id="tPts" type="text" inputmode="numeric" value="10" class="wide"></label><label style="flex:1">الموعد (لمرة واحدة)<input id="tDue" type="date" class="wide"></label></div><button class="primary" style="margin-top:8px" onclick="addTask()">إضافة المهمة</button><h4>كل المهام</h4>${db.tasks.map(x=>`<div class="row between item"><span>${(x.done||{})[tKey(x)]?'✓':'○'} <b>${h(x.title)}</b> <small class="muted">${h(x.m)} · ${TTYPE[x.type]||''} · +${x.pts}${x.due?' · '+h(x.due):''}</small></span><button class="danger" onclick="delTask('${h(x.id)}')">حذف</button></div>`).join('')||'<p class="muted">لا مهام بعد.</p>'}`);
  const qm=db.quran[quranMember]||{};
  html+=sec('quran','حفظ القرآن',chips(quranMember,'setQuranMember',MEMBERS)+`<div class="chips"><button class="${quranMode==='new'?'on':''}" onclick="setQuranMode('new')">حفظ جديد (+${PTS.surah})</button><button class="${quranMode==='old'?'on':''}" onclick="setQuranMode('old')">محفوظة من قبل (بلا نقاط)</button></div><p>${h(quranMember)}: ${Object.keys(qm).length} من 114 · <span class="pill">جديدة</span> <span class="pill" style="background:#FBF6EA;color:#6B5320">سابقة</span></p><div class="surahs">${SURAHS.map((n,i)=>`<button class="${qm[i]?(qm[i].p?'s-new':'s-old'):''}" onclick="toggleSurah('${quranMember}',${i})">${i+1}. ${n}</button>`).join('')}</div>`);
- html+=sec('wallet','المحفظة',WALLET_MEMBERS.map(m=>`<div class="star-row"><span>${av(m)}<b>${h(m)}</b> · ${fmt(db.points[m]||0)} نقطة · <b class="usd">${formatBalance(walletBalance(db,m))}</b></span><span class="row"><input id="po_${m}" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:80px" placeholder="$" aria-label="مبلغ الصرف لـ${m}"><button onclick="payout('${m}')">صرف</button></span></div>`).join('')+`<p class="muted">كل ${fmt(RATE)} نقطة تساوي دولاراً، وتظهر قيمتها في المحفظة من أول نقطة. اضغط «صرف» عندما تعطيه المبلغ نقداً.</p>`+(db.settings.familyWalletGiftAdded?'':`<button class="primary" onclick="addFamilyWalletGift()">أضف 5 دولارات لكل ولد ولماما</button>`));
+ html+=sec('wallet','المحفظة',WALLET_MEMBERS.map(m=>`<div class="star-row"><span>${av(m)}<b>${h(m)}</b> · ${fmt(db.points[m]||0)} نقطة · <b class="usd">${formatBalance(walletBalance(db,m))}</b></span><span class="row"><input id="po_${m}" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:80px" placeholder="$" aria-label="مبلغ الصرف لـ${m}"><button onclick="payout('${m}')">صرف</button></span></div>`).join('')+`<p class="muted">كل ${fmt(RATE)} نقطة تساوي دولاراً، وتظهر قيمتها في المحفظة من أول نقطة. اضغط «صرف» عندما تعطيه المبلغ نقداً.</p>`+(user==='بابا'?`<div class="row"><label>هدية من بابا<select id="walletGiftRecipient"><option value="all">ماما وكل الأولاد</option>${WALLET_MEMBERS.map(m=>`<option value="${h(m)}">${h(m)}</option>`).join('')}</select></label><button class="primary" onclick="addFamilyWalletGift()">أضف هدية ٥ دولارات</button></div>`:''));
  html+=sec('fam','هدف العائلة',`<label for="fgTitle">الهدف</label><input id="fgTitle" class="wide" value="${h(db.familyGoal.title)}"><label for="fgTarget">النقاط المطلوبة</label><input id="fgTarget" type="number" min="1" value="${db.familyGoal.target}"><div class="row" style="margin-top:10px"><button class="primary" onclick="saveFamGoal(false)">حفظ</button><button onclick="saveFamGoal(true)">بدء هدف جديد من الصفر</button></div><p class="muted">مجموع نقاط العائلة منذ البداية: ${fmt(db.familyTotal)}.</p>`);
  html+=sec('group','رسالة للمجموعة',`<div class="chips"><button onclick="setGM('adhkar')">تذكير بالأذكار</button><button onclick="setGM('goal')">رصيد الهدف</button><button onclick="setGM('enter')">ادخلوا التطبيق</button><button onclick="setGM('summary')">ملخص اليوم</button></div><label for="gmText">الرسالة</label><textarea id="gmText" maxlength="1500" placeholder="اكتب رسالة أو اختر واحدة جاهزة"></textarea><button class="wa wide" style="margin-top:8px" onclick="sendGM()">أرسل على واتساب</button><p class="muted">يفتح واتساب والرسالة جاهزة، فتختار مجموعة العائلة وتضغط إرسال.</p><label for="glink">رابط دعوة المجموعة (اختياري)</label><div class="row"><input id="glink" dir="ltr" style="flex:1" value="${h(db.settings.groupLink||'')}" placeholder="https://chat.whatsapp.com/..."><button onclick="saveGroupLink()">حفظ</button>${db.settings.groupLink?'<button onclick="openGroup()">افتح المجموعة</button>':''}</div>`);
  html+=sec('goals','أهداف الأذكار',`<button class="primary" onclick="goalForm()">إضافة هدف جديد</button><div id="formarea"></div>${db.goals.map(g=>`<div class="item"><strong>${h(g.name)}</strong><p style="margin:4px 0">${g.target} ${h(g.unit)} · ${h(g.frequency)} · +${goalPts(g)} عند الإتمام</p><p class="muted" style="margin:4px 0">${g.members.map(h).join('، ')}</p><div class="row"><button onclick="goalForm('${h(g.id)}')">تعديل</button><button class="danger" onclick="removeGoal('${h(g.id)}')">حذف</button></div></div>`).join('')}<h4>متابعة اليوم</h4><div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الأهداف</th><th>النسبة</th><th>الزهراء</th><th>واتساب</th></tr></thead><tbody>${MEMBERS.map(m=>{const gs=db.goals.filter(g=>g.members.includes(m)),n=gs.filter(g=>val(m,g)>=g.target).length;return `<tr><td>${m}</td><td>${n}/${gs.length}</td><td>${gs.length?Math.round(n/gs.length*100):0}%</td><td>${zRounds(m)}/${ZAHRA_TARGET}</td><td><button onclick="wa('${m}')" aria-label="واتساب ${m}">واتساب</button></td></tr>`}).join('')}</tbody></table></div>`);
@@ -633,19 +643,25 @@ function renderSimpleHome(){const m=user,p=Number(db.points[m]||0),ws=weekStars(
  <p class="sfoot">بابا وماما فخوران بك</p></div>`}
 // ===== الاحتفال =====
 const celQ=[];
-const shownWalletGifts=new Set();
+const shownWalletGifts=new Map();
 function clearCelebration(){
  celQ.length=0;
  el('cel').classList.add('hidden');
 }
 function maybeCelebrateGift(){
- if(!auth.currentUser||!cloudReady||!db.settings.familyWalletGiftAdded||
-    !WALLET_MEMBERS.includes(user)||!el('cel').classList.contains('hidden'))return;
- const key=KEY+'|walletGiftSeen|'+auth.currentUser.uid+'|'+user;
- if(shownWalletGifts.has(key))return;
- try{if(localStorage.getItem(key))return}catch{}
- shownWalletGifts.add(key);
- try{localStorage.setItem(key,'1')}catch{}
+ if(!auth.currentUser||!cloudReady||!WALLET_MEMBERS.includes(user)||
+    !el('cel').classList.contains('hidden'))return;
+ const count=(db.settings.familyWalletGiftAdded?1:0)+(Number(db.settings.walletGiftCounts?.[user])||0);
+ if(!count)return;
+ const legacyKey=KEY+'|walletGiftSeen|'+auth.currentUser.uid+'|'+user;
+ const key=legacyKey+'|count';
+ let seen=shownWalletGifts.get(key)||0;
+ try{
+  seen=Math.max(seen,Number(localStorage.getItem(key))||0,db.settings.familyWalletGiftAdded&&localStorage.getItem(legacyKey)?1:0);
+ }catch{}
+ if(seen>=count)return;
+ shownWalletGifts.set(key,seen+1);
+ try{localStorage.setItem(key,String(seen+1))}catch{}
  celQ.push({gift:true,title:'بابا أضاف ٥ دولارات إلى رصيدك!',sub:'هدية من بابا'});
  showCel();
 }
