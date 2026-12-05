@@ -156,6 +156,12 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 .stitle{font-size:24px;margin:24px 0 10px}.spoints{margin-top:16px;display:flex;align-items:center;gap:10px;min-height:56px;border-radius:28px;padding:8px 22px;font-family:'Reem Kufi',sans-serif;font-size:22px;color:var(--gold-d);border:3px solid #E9D9AE;background:#fff}
 .qcount{display:flex;align-items:baseline;gap:10px;margin-top:4px}.qbig{font-family:'Reem Kufi',sans-serif;font-size:clamp(56px,18vw,76px);line-height:1.05;color:#FFD56B;font-variant-numeric:tabular-nums;transition:transform .2s}.qbig.tick{transform:scale(1.08);color:#fff}.qunit{color:#DDE5F6;font-size:16px}
 .qtoday{display:inline-block;margin-top:4px;background:#1E5D63;color:#C8F1EC;border-radius:16px;padding:3px 12px;font-size:13px;font-weight:700}
+
+.ordered-adhkar{width:100%;display:grid;gap:12px}
+.ordered-adhkar button{width:100%;padding:15px 18px;text-align:start;border:1px solid #e4dcc0;border-radius:20px;background:#fff;color:var(--lapis);display:grid;gap:4px}
+.ordered-adhkar b{font-size:18px}
+.ordered-adhkar small{color:var(--muted)}
+.ordered-adhkar .zahra-card{margin-top:14px;background:#e5f2ee;border-color:#bbd9d1;color:#1f625d}
 </style></head>
 <body>
 <header id="hdr"><svg class="pat" aria-hidden="true"><defs><pattern id="tile" width="44" height="44" patternUnits="userSpaceOnUse"><rect x="13" y="13" width="18" height="18" fill="none" stroke="#3FB8AE" stroke-opacity="0.2" stroke-width="1.2"/><rect x="13" y="13" width="18" height="18" fill="none" stroke="#3FB8AE" stroke-opacity="0.2" stroke-width="1.2" transform="rotate(45 22 22)"/></pattern><pattern id="tilek" width="44" height="44" patternUnits="userSpaceOnUse"><rect x="13" y="13" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2"/><rect x="13" y="13" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2" transform="rotate(45 22 22)"/></pattern></defs><rect width="100%" height="100%" fill="url(#tile)"/></svg>
@@ -628,6 +634,10 @@ function weekStars(m){const w=week();return db.stars.filter(x=>x.to===m&&x.week=
 function nextThing(m){const g=memberGoals(db,m).find(g=>val(m,g)<g.target);if(g)return{kind:'goal',g};if(!hasOrderedAdhkar(m)&&zRounds(m)<ZAHRA_TARGET)return{kind:'zahra'};const t=db.tasks.find(t=>t.m===m&&!(t.done||{})[tKey(t)]);if(t)return{kind:'task',t};return null}
 function starsRow(n,size){return `<div class="kstars" role="img" aria-label="نجوم هذا الأسبوع: ${n}، الهدف: ${STAR_WEEK}">${Array.from({length:STAR_WEEK},(_,i)=>starSVG(i<n)).join('')}</div>`}
 const MEDAL=(on)=>`<svg aria-hidden="true" viewBox="0 0 48 48"><path d="M16 4h6l4 12h-6zM32 4h-6l-4 12h6z" fill="${on?'#1F9A93':'#C3CBD4'}"/><circle cx="24" cy="29" r="14" fill="${on?'#D6A940':'#D5DCE3'}"/><circle cx="24" cy="29" r="9.5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="1.6"/><path d="M24 23.5l1.7 3.5l3.8.5l-2.8 2.6l.7 3.8L24 32.1l-3.4 1.8l.7-3.8l-2.8-2.6l3.8-.5z" fill="#fff"/></svg>`;
+function orderedAdhkarCards(m){
+ const cards=memberGoals(db,m).map(g=>`<button onclick="openBC('${h(g.id)}')"><b>${h(g.name)}</b><small>${fmt(val(m,g))} من ${fmt(g.target)} ${h(g.unit)}</small></button>`);
+ return `<div class="ordered-adhkar">${cards.join('')}<button class="zahra-card" onclick="show('zahra')"><b>تسبيحة السيدة الزهراء</b><small>افتحي العدّاد الخاص · ${fmt(zRounds(m))} من ${fmt(ZAHRA_TARGET)}</small></button></div>`;
+}
 function renderKidHome(){const m=user,p=Number(db.points[m]||0),w=walletBalance(db,m),ws=weekStars(m),nx=nextThing(m);
  let next='';
  if(nx&&nx.kind==='goal'){const v=val(m,nx.g),pct=Math.round(v/nx.g.target*100);next=`<button class="knext" onclick="openBC('${h(nx.g.id)}')"><span class="kring" style="--p:${pct}"><span>${pct}%</span></span><span class="kn"><small>مهمتي التالية</small><b>${h(nx.g.name)}</b><small>باقي ${fmt(nx.g.target-v)} · +${goalPts(nx.g)} نقاط</small></span><span class="kgo">ابدأ</span></button>`}
@@ -637,24 +647,19 @@ function renderKidHome(){const m=user,p=Number(db.points[m]||0),w=walletBalance(
  const tiles=[...memberGoals(db,m).map(g=>{const v=val(m,g),d=v>=g.target;return {kind:'goal',key:picKey(g.name),d,name:g.name,sub:hasOrderedAdhkar(m)?fmt(v)+' من '+fmt(g.target)+' '+g.unit+' · +'+goalPts(g):d?'تمّت · +'+goalPts(g):'باقي '+fmt(g.target-v)+' · +'+goalPts(g),on:`openBC('${h(g.id)}')`}}),
   (()=>{const z=zRounds(m),d=z>=ZAHRA_TARGET;return {kind:'zahra',key:'beads',d,name:hasOrderedAdhkar(m)?'تسبيحة السيدة الزهراء':'تسبيح الزهراء',sub:z+' من '+ZAHRA_TARGET,on:"show('zahra')"}})(),
   ...db.tasks.filter(t=>t.m===m).map(t=>{const d=!!(t.done||{})[tKey(t)];return {kind:'task',key:picKey(t.title,t.icon),d,name:t.title,sub:d?'تمّت · +'+(Number(t.pts)||0):(t.due?'موعدها '+t.due:TTYPE[t.type]),on:`toggleTask('${h(t.id)}')`}})];
- const separateZahra=hasOrderedAdhkar(m),mainTiles=separateZahra?tiles.filter(x=>x.kind!=='zahra'):tiles;
- const zahra=tiles.find(x=>x.kind==='zahra');
+ const ordered=hasOrderedAdhkar(m),mainTiles=ordered?tiles.filter(x=>x.kind==='task'):tiles;
  const doneN=tiles.filter(x=>x.d).length,mb=db.badges[m]||{};
  el('home').innerHTML=`<div class="khead">${starsRow(ws)}<p>${ws>=STAR_WEEK?'جمعت نجوم الأسبوع كلها! ما شاء الله':'باقي لك '+(STAR_WEEK-ws)+' '+(STAR_WEEK-ws===1?'نجمة':'نجوم')+' هذا الأسبوع'}</p></div>
  <div class="kkpi"><button onclick="show('points')"><small>نقاطي</small><b class="gold-t">${fmt(p)}</b><small>تُحسب من أول نقطة</small></button><button onclick="show('points')"><small>محفظتي</small><b class="tq-t">${formatBalance(w)}</b><small>جمعتها من نقاطك</small></button></div>
- ${next}
- <div class="sh"><h2>${separateZahra?'الأذكار':'اليوم'}</h2><span>أنجزت ${doneN} من ${tiles.length}</span></div>
+ ${ordered?`<div class="sh"><h2>الأذكار</h2></div>${orderedAdhkarCards(m)}`:`${next}<div class="sh"><h2>اليوم</h2><span>أنجزت ${doneN} من ${tiles.length}</span></div>`}
+ ${ordered&&!isPic(m)&&mainTiles.length?'<div class="sh"><h2>مهامي</h2></div>':''}
  ${isPic(m)?`<div class="ptiles">${mainTiles.filter(x=>x.kind!=='task').map(x=>picTile({key:x.key,name:x.name,sub:x.sub,st:x.d?'ok':'',on:x.on})).join('')}</div><div class="sh"><h2>ماذا عملت اليوم؟</h2><span>بابا وماما يوافقان</span></div><div class="ptiles">${picClaimTiles(m).map(picTile).join('')}</div>`:`<div class="ktiles">${mainTiles.map(x=>`<button class="ktile ${x.d?'d':''}" onclick="${x.on}"><span class="kdot">${svg(x.d?'check':'home',22,2.6)}</span><span class="kt"><b>${h(x.name)}</b><small>${h(x.sub)}</small></span></button>`).join('')}</div>`}
- ${separateZahra?`<div class="ptiles">${picTile({key:zahra.key,name:zahra.name,sub:zahra.sub,st:zahra.d?'ok':'',on:zahra.on})}</div>`:''}
  ${isPic(m)?'':claimsHTML()}<div class="sh"><h2>أوسمتي</h2><span>${Object.keys(mb).length} من ${BADGES.length}</span></div>
  <div class="kbadges">${BADGES.map(([id,n])=>`<div class="kb ${mb[id]?'on':''}">${MEDAL(!!mb[id])}<span>${n}</span></div>`).join('')}</div>`}
 function simpleTasbih(){const nx=nextThing(user);if(nx&&nx.kind==='goal')openBC(nx.g.id);else show('zahra')}
 function renderSimpleHome(){const m=user,p=Number(db.points[m]||0),ws=weekStars(m);
  el('home').innerHTML=`<div class="shome">${avatars[m]?`<img class="sav" src="${avatars[m]}" alt="">`:`<span class="sav">${h(initial(m))}</span>`}<h1>يا ${h(m)}</h1>${starsRow(ws)}
- ${hasOrderedAdhkar(m)?`<h2 class="stitle">الأذكار</h2><div class="ptiles big">${memberGoals(db,m).map(g=>{
-  const n=val(m,g);
-  return picTile({key:picKey(g.name),name:g.name,sub:fmt(n)+' من '+fmt(g.target)+' '+g.unit,st:n>=g.target?'ok':'',on:`openBC('${h(g.id)}')`});
- }).join('')}</div><div class="ptiles big">${picTile({key:'beads',name:'تسبيحة السيدة الزهراء',sub:zRounds(m)+' من '+ZAHRA_TARGET,on:"show('zahra')"})}</div>`:
+ ${hasOrderedAdhkar(m)?`<h2 class="stitle">الأذكار</h2>${orderedAdhkarCards(m)}`:
  `<div class="sgrid"><button class="sbig s1" onclick="simpleTasbih()">${picSVG('beads','pic-xl')}<span>سبّح</span></button></div>`}
  <h2 class="stitle">ماذا عملتِ اليوم؟</h2><div class="ptiles big">${picClaimTiles(m).map(picTile).join('')}</div>
  <button class="spoints" onclick="show('points')">${picSVG('star','pic-sm')}<span>نقاطي ${fmt(p)} · ${formatBalance(walletBalance(db,m))}</span></button>
