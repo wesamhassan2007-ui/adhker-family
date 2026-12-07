@@ -207,25 +207,37 @@ const PTS={goal:10,zahra:5,allDay:10,streak:50,surah:50,stars:50};
 const STAR_DAY=2,STAR_WEEK=5;
 const AI_LEVELS=[[30,'فكرة صغيرة'],[75,'مشروع متوسط'],[150,'مشروع كبير متقن']];
 const COURSE_LEVELS=[[100,'دورة قصيرة'],[250,'دورة متوسطة'],[500,'دورة طويلة']];
+const HOME_BEHAVIORS=[
+ {id:'bHomeLoudVoice',name:'صوت مرتفع في المنزل',pts:-10},
+ {id:'bHitSibling',name:'ضرب أخوه',pts:-10}
+];
 const DEFAULT_BEHAVIORS=[
  {id:'b1',name:'استيقظ وحده للمدرسة',pts:10},{id:'b2',name:'استيقظ وحده لصلاة الصبح',pts:15},
  {id:'b3',name:'لم يستيقظ لصلاة الصبح',pts:-10},{id:'b4',name:'تأخر عن الصلاة',pts:-5},
  {id:'b5',name:'رتّب غرفته صباحاً',pts:10},{id:'b6',name:'فرش أسنانه قبل النوم',pts:5},
  {id:'b7',name:'نسي فرش أسنانه',pts:-5},{id:'b8',name:'رتّب أغراضه بعد الأكل',pts:5},
- {id:'b9',name:'التزم بالأوامر',pts:5},{id:'b10',name:'ثناء من المدرسة',pts:20},{id:'b11',name:'شكوى من المدرسة',pts:-20}];
+ {id:'b9',name:'التزم بالأوامر',pts:5},{id:'b10',name:'ثناء من المدرسة',pts:20},{id:'b11',name:'شكوى من المدرسة',pts:-20},...HOME_BEHAVIORS];
 const SURAHS='الفاتحة،البقرة،آل عمران،النساء،المائدة،الأنعام،الأعراف،الأنفال،التوبة،يونس،هود،يوسف،الرعد،إبراهيم،الحجر،النحل،الإسراء،الكهف،مريم،طه،الأنبياء،الحج،المؤمنون،النور،الفرقان،الشعراء،النمل،القصص،العنكبوت،الروم،لقمان،السجدة،الأحزاب،سبأ،فاطر،يس،الصافات،ص،الزمر،غافر،فصلت،الشورى،الزخرف،الدخان،الجاثية،الأحقاف،محمد،الفتح،الحجرات،ق،الذاريات،الطور،النجم،القمر،الرحمن،الواقعة،الحديد،المجادلة،الحشر،الممتحنة،الصف،الجمعة،المنافقون،التغابن،الطلاق،التحريم،الملك،القلم،الحاقة،المعارج،نوح،الجن،المزمل،المدثر،القيامة،الإنسان،المرسلات،النبأ،النازعات،عبس،التكوير،الانفطار،المطففين،الانشقاق،البروج،الطارق،الأعلى،الغاشية،الفجر،البلد،الشمس،الليل،الضحى،الشرح،التين،العلق،القدر،البينة،الزلزلة،العاديات،القارعة،التكاثر،العصر،الهمزة،الفيل،قريش،الماعون،الكوثر،الكافرون،النصر،المسد،الإخلاص،الفلق،الناس'.split('،');
 const ZAHRA=[{t:'اللهُ أكبر',n:34},{t:'الحمدُ لله',n:33},{t:'سبحانَ الله',n:33}],ZAHRA_TARGET=5,ZPROG='zahra_progress_v1',ZPEND='zahra_pending_v1';
 const defaults=[{id:'s',name:'الصلاة على محمد وآل محمد',target:100,unit:'مرة',frequency:'يومي',members:[...MEMBERS],owner:'بابا'},{id:'i',name:'الاستغفار',target:400,unit:'مرة',frequency:'يومي',members:[...MEMBERS],owner:'بابا'},{id:'q',name:'قراءة القرآن الكريم',target:10,unit:'آيات',frequency:'يومي',members:[...MEMBERS],owner:'بابا'}];
 
 // ===== شكل البيانات =====
 const OBJ=['counts','pins','permissions','reminders','phones','points','wallet','behaviorLog','settledWeeks','quran','awarded','remindSent','settings','badges','qada'];
-const ARR={ledger:400,stars:300,starLog:200,tasks:200,rewards:100,subs:200,behaviors:60,claims:200};
+const ARR={ledger:400,stars:300,starLog:200,tasks:200,rewards:100,subs:200,behaviors:62,claims:200};
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
 function empty(){return{goals:structuredClone(defaults),counts:{},pins:{},permissions:{},reminders:{},phones:{},remindSent:{},settings:{},badges:{},qada:{},points:{},wallet:{},behaviorLog:{},settledWeeks:{},quran:{},awarded:{},ledger:[],claims:[],stars:[],starLog:[],tasks:[],rewards:[],subs:[],behaviors:structuredClone(DEFAULT_BEHAVIORS),familyTotal:0,familyGoal:{title:'رحلة عائلية 🚌',target:3000,base:0}}}
 function normalize(data){const base=empty();if(!isObj(data))return base;
   if(Array.isArray(data.goals))base.goals=data.goals.filter(g=>g&&typeof g==='object'&&typeof g.id==='string'&&typeof g.name==='string'&&Number.isInteger(g.target)&&g.target>0&&g.target<1e8&&Array.isArray(g.members)).slice(0,250);
   for(const f of OBJ)if(isObj(data[f]))base[f]={...data[f]};
   for(const [f,n] of Object.entries(ARR))if(Array.isArray(data[f]))base[f]=data[f].filter(isObj).slice(0,n);
+  if(!base.settings.homeBehaviorsAdded){
+    for(const behavior of HOME_BEHAVIORS){
+      const existing=base.behaviors.find(b=>b.id===behavior.id||b.name===behavior.name);
+      if(existing)base.behaviors[base.behaviors.indexOf(existing)]={...existing,pts:behavior.pts};
+      else base.behaviors.push({...behavior});
+    }
+    base.settings.homeBehaviorsAdded=true;
+  }
   if(Number.isFinite(data.familyTotal))base.familyTotal=data.familyTotal;
   if(isObj(data.familyGoal))base.familyGoal={...base.familyGoal,...data.familyGoal};
   return base}
