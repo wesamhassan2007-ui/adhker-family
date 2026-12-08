@@ -162,6 +162,22 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 .ordered-adhkar b{font-size:18px}
 .ordered-adhkar small{color:var(--muted)}
 .ordered-adhkar .zahra-card{margin-top:14px;background:#e5f2ee;border-color:#bbd9d1;color:#1f625d}
+
+.ashura-open{width:100%;margin-bottom:12px;padding:12px;border:1px solid #c5a45c;background:#fbf5e6;color:#584318;font-weight:700}
+.ashura-dialog{width:min(92vw,620px);max-height:88vh;max-height:88dvh;box-sizing:border-box;padding:6px;border:3px double #a88136;border-radius:24px;background:#fff9e9;color:#393021;box-shadow:0 24px 70px #100e32a0}
+.ashura-dialog::backdrop{background:#141d36b3}
+.ashura-frame{display:flex;flex-direction:column;max-height:calc(88vh - 18px);max-height:calc(88dvh - 18px);border-radius:17px;border:1px solid #d5b875;background:#fffaf0;overflow:hidden}
+.ashura-header{flex:none;position:relative;padding:12px 50px 10px;text-align:center;background:#f5e9c8;border-bottom:1px solid #c5a45c}
+.ashura-header h2{margin:0;color:#563b16}
+.ashura-header p{margin:4px 0 0;font-size:.85rem;color:#655134}
+.ashura-close{position:absolute;inset-inline-end:6px;top:6px;width:44px;height:44px;padding:0;color:#563b16;font-size:1.5rem;border-radius:50%}
+.ashura-reader{min-height:0;overflow:auto;overscroll-behavior:contain;padding:12px clamp(12px,4vw,28px);font-size:1.2rem;line-height:2.05}
+.ashura-reader p{margin:0 0 1em}
+.ashura-reader h3{margin:1.05em 0 .35em;padding-top:.4em;border-top:1px solid #e4d2a6;color:#725522;font-size:1rem}
+.ashura-ornament{display:flex;align-items:center;gap:10px;margin:0 0 10px;color:#967032}
+.ashura-ornament::before,.ashura-ornament::after{content:'';flex:1;border-top:1px solid #c5a45c}
+.ashura-reader footer{font-size:.86rem;color:#655134}
+.ashura-reader a{color:#614112}
 </style></head>
 <body>
 <header id="hdr"><svg class="pat" aria-hidden="true"><defs><pattern id="tile" width="44" height="44" patternUnits="userSpaceOnUse"><rect x="13" y="13" width="18" height="18" fill="none" stroke="#3FB8AE" stroke-opacity="0.2" stroke-width="1.2"/><rect x="13" y="13" width="18" height="18" fill="none" stroke="#3FB8AE" stroke-opacity="0.2" stroke-width="1.2" transform="rotate(45 22 22)"/></pattern><pattern id="tilek" width="44" height="44" patternUnits="userSpaceOnUse"><rect x="13" y="13" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2"/><rect x="13" y="13" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2" transform="rotate(45 22 22)"/></pattern></defs><rect width="100%" height="100%" fill="url(#tile)"/></svg>
@@ -182,11 +198,49 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 <p class="muted">إذا أنشأت حساباً جديداً، استعمل بريده وكلمة سره على أجهزة العائلة الأخرى. هذا حساب مشترك، وليس حساباً محمياً ومستقلاً لكل فرد.</p>
 </section>
 <section id="login" class="card hidden"><h2>اختر حسابك</h2><div class="grid people-grid" id="people"></div><label for="pin">رمز الدخول (4 أرقام)</label><input id="pin" class="wide" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button class="primary" onclick="login()">دخول</button><p class="muted">عند أول دخول تختار رمزاً من 4 أرقام. بعدها يتذكّر الهاتف آخر من دخل ويفتح عليه مباشرة.</p></section>
-<section id="app" class="hidden"><section id="home"></section><section id="zahra" class="hidden"></section><section id="tasks" class="hidden"></section><section id="points" class="hidden"></section><section id="more" class="hidden"></section><section id="achieve" class="hidden"></section><section id="history" class="hidden"></section><section id="admin" class="hidden"></section><section id="qada" class="hidden"></section></section>
+<section id="app" class="hidden"><button id="ashuraOpen" class="ashura-open" type="button" aria-haspopup="dialog" aria-controls="ashuraDialog">زيارة عاشوراء</button><section id="home"></section><section id="zahra" class="hidden"></section><section id="tasks" class="hidden"></section><section id="points" class="hidden"></section><section id="more" class="hidden"></section><section id="achieve" class="hidden"></section><section id="history" class="hidden"></section><section id="admin" class="hidden"></section><section id="qada" class="hidden"></section></section>
 </main>
 <nav id="nav" class="hidden" aria-label="التنقل"></nav>
 <div id="message" role="status" aria-live="polite"></div>
 <div id="bc" class="hidden"></div><div id="cel" class="hidden" role="dialog" aria-label="إنجاز"></div><div id="viewer" class="hidden" onclick="this.classList.add('hidden')"></div>
+<dialog id="ashuraDialog" class="ashura-dialog" aria-labelledby="ashuraTitle" lang="ar" dir="rtl">
+ <div class="ashura-frame">
+  <header class="ashura-header">
+   <form method="dialog"><button class="ashura-close" aria-label="إغلاق الزيارة" autofocus>×</button></form>
+   <h2 id="ashuraTitle">زيارة عاشوراء</h2>
+   <p>من كتاب مفاتيح الجنان للشيخ عباس القمّي</p>
+  </header>
+  <div class="ashura-reader" tabindex="0">
+   <div class="ashura-ornament" aria-hidden="true">❖</div>
+  <p>اَلسَّلاَمُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ السَّلاَمُ عَلَيْكَ يَا ابْنَ رَسُولِ اللَّهِ (السَّلاَمُ عَلَيْكَ يَا خِيَرَةَ اللَّهِ وَ ابْنَ خِيَرَتِهِ) السَّلاَمُ عَلَيْكَ يَا ابْنَ أَمِيرِ الْمُؤْمِنِينَ وَ ابْنَ سَيِّدِ الْوَصِيِّينَ السَّلاَمُ عَلَيْكَ يَا ابْنَ فَاطِمَةَ سَيِّدَةِ نِسَاءِ الْعَالَمِينَ السَّلاَمُ عَلَيْكَ يَا ثَارَ اللَّهِ وَ ابْنَ ثَارِهِ وَ الْوِتْرَ الْمَوْتُورَ السَّلاَمُ عَلَيْكَ وَ عَلَى الْأَرْوَاحِ الَّتِي حَلَّتْ بِفِنَائِكَ عَلَيْكُمْ مِنِّي جَمِيعاً سَلاَمُ اللَّهِ أَبَداً مَا بَقِيتُ وَ بَقِيَ اللَّيْلُ وَ النَّهَارُ يَا أَبَا عَبْدِ اللَّهِ</p>
+  <p>لَقَدْ عَظُمَتِ الرَّزِيَّةُ وَ جَلَّتْ وَ عَظُمَتِ الْمُصِيبَةُ بِكَ (بِكُمْ) عَلَيْنَا وَ عَلَى جَمِيعِ أَهْلِ الْإِسْلاَمِ وَ جَلَّتْ وَ عَظُمَتْ مُصِيبَتُكَ فِي السَّمَاوَاتِ عَلَى جَمِيعِ أَهْلِ السَّمَاوَاتِ فَلَعَنَ اللَّهُ أُمَّةً أَسَّسَتْ أَسَاسَ الظُّلْمِ وَ الْجَوْرِ عَلَيْكُمْ أَهْلَ الْبَيْتِ وَ لَعَنَ اللَّهُ أُمَّةً دَفَعَتْكُمْ عَنْ مَقَامِكُمْ وَ أَزَالَتْكُمْ عَنْ مَرَاتِبِكُمُ الَّتِي رَتَّبَكُمُ اللَّهُ فِيهَا وَ لَعَنَ اللَّهُ أُمَّةً قَتَلَتْكُمْ</p>
+  <p>وَ لَعَنَ اللَّهُ الْمُمَهِّدِينَ لَهُمْ بِالتَّمْكِينِ مِنْ قِتَالِكُمْ بَرِئْتُ إِلَى اللَّهِ وَ إِلَيْكُمْ مِنْهُمْ وَ (مِنْ) أَشْيَاعِهِمْ وَ أَتْبَاعِهِمْ وَ أَوْلِيَائِهِمْ يَا أَبَا عَبْدِ اللَّهِ إِنِّي سِلْمٌ لِمَنْ سَالَمَكُمْ وَ حَرْبٌ لِمَنْ حَارَبَكُمْ إِلَى يَوْمِ الْقِيَامَةِ وَ لَعَنَ اللَّهُ آلَ زِيَادٍ وَ آلَ مَرْوَانَ وَ لَعَنَ اللَّهُ بَنِي أُمَيَّةَ قَاطِبَةً وَ لَعَنَ اللَّهُ ابْنَ مَرْجَانَةَ وَ لَعَنَ اللَّهُ عُمَرَ بْنَ سَعْدٍ وَ لَعَنَ اللَّهُ شِمْراً (شَمِراً) ،</p>
+  <p>وَ لَعَنَ اللَّهُ أُمَّةً أَسْرَجَتْ وَ أَلْجَمَتْ وَ تَنَقَّبَتْ لِقِتَالِكَ بِأَبِي أَنْتَ وَ أُمِّي لَقَدْ عَظُمَ مُصَابِي بِكَ فَأَسْأَلُ اللَّهَ الَّذِي أَكْرَمَ مَقَامَكَ وَ أَكْرَمَنِي (بِكَ) أَنْ يَرْزُقَنِي طَلَبَ ثَارِكَ مَعَ إِمَامٍ مَنْصُورٍ مِنْ أَهْلِ بَيْتِ مُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَ آلِهِ اللَّهُمَّ اجْعَلْنِي عِنْدَكَ وَجِيهاً بِالْحُسَيْنِ عليه السلام فِي الدُّنْيَا وَ الْآخِرَةِ يَا أَبَا عَبْدِ اللَّهِ إِنِّي أَتَقَرَّبُ إِلَى اللَّهِ وَ إِلَى رَسُولِهِ وَ إِلَى أَمِيرِ الْمُؤْمِنِينَ وَ إِلَى فَاطِمَةَ وَ إِلَى الْحَسَنِ وَ إِلَيْكَ بِمُوَالاَتِكَ وَ بِالْبَرَاءَةِ</p>
+  <p>مِمَّنْ أَسَّسَ أَسَاسَ ذَلِكَ وَ بَنَى عَلَيْهِ بُنْيَانَهُ وَ جَرَى فِي ظُلْمِهِ وَ جَوْرِهِ عَلَيْكُمْ وَ عَلَى أَشْيَاعِكُمْ بَرِئْتُ إِلَى اللَّهِ وَ إِلَيْكُمْ مِنْهُمْ وَ أَتَقَرَّبُ إِلَى اللَّهِ ثُمَّ إِلَيْكُمْ بِمُوَالاَتِكُمْ وَ مُوَالاَةِ وَلِيِّكُمْ وَ بِالْبَرَاءَةِ مِنْ أَعْدَائِكُمْ وَ النَّاصِبِينَ لَكُمُ الْحَرْبَ وَ بِالْبَرَاءَةِ مِنْ أَشْيَاعِهِمْ وَ أَتْبَاعِهِمْ إِنِّي سِلْمٌ لِمَنْ سَالَمَكُمْ وَ حَرْبٌ لِمَنْ حَارَبَكُمْ</p>
+  <p>وَ وَلِيٌّ لِمَنْ وَالاَكُمْ وَ عَدُوٌّ لِمَنْ عَادَاكُمْ فَأَسْأَلُ اللَّهَ الَّذِي أَكْرَمَنِي بِمَعْرِفَتِكُمْ وَ مَعْرِفَةِ أَوْلِيَائِكُمْ وَ رَزَقَنِي الْبَرَاءَةَ مِنْ أَعْدَائِكُمْ أَنْ يَجْعَلَنِي مَعَكُمْ فِي الدُّنْيَا وَ الْآخِرَةِ وَ أَنْ يُثَبِّتَ لِي عِنْدَكُمْ قَدَمَ صِدْقٍ فِي الدُّنْيَا وَ الْآخِرَةِ وَ أَسْأَلُهُ أَنْ يُبَلِّغَنِي الْمَقَامَ الْمَحْمُودَ لَكُمْ عِنْدَ اللَّهِ وَ أَنْ يَرْزُقَنِي طَلَبَ ثَارِي (ثَارَكُمْ) مَعَ إِمَامٍ هُدًى (مَهْدِيٍّ) ظَاهِرٍ نَاطِقٍ بِالْحَقِّ مِنْكُمْ وَ أَسْأَلُ اللَّهَ بِحَقِّكُمْ</p>
+  <p>بِالشَّأْنِ الَّذِي لَكُمْ عِنْدَهُ أَنْ يُعْطِيَنِي بِمُصَابِي بِكُمْ أَفْضَلَ مَا يُعْطِي مُصَاباً بِمُصِيبَتِهِ مُصِيبَةً مَا أَعْظَمَهَا وَ أَعْظَمَ رَزِيَّتَهَا فِي الْإِسْلاَمِ وَ فِي جَمِيعِ السَّمَاوَاتِ وَ الْأَرْضِ (الْأَرَضِينَ) اللَّهُمَّ اجْعَلْنِي فِي مَقَامِي هَذَا مِمَّنْ تَنَالُهُ مِنْكَ صَلَوَاتٌ وَ رَحْمَةٌ وَ مَغْفِرَةٌ اللَّهُمَّ اجْعَلْ مَحْيَايَ مَحْيَا مُحَمَّدٍ وَ آلِ مُحَمَّدٍ وَ مَمَاتِي مَمَاتَ مُحَمَّدٍ وَ آلِ مُحَمَّدٍ</p>
+  <p>اللَّهُمَّ إِنَّ هَذَا يَوْمٌ تَبَرَّكَتْ بِهِ (فِيهِ) بَنُو أُمَيَّةَ وَ ابْنُ آكِلَةِ الْأَكْبَادِ اللَّعِينُ ابْنُ اللَّعِينِ عَلَى (لِسَانِكَ) وَ لِسَانِ نَبِيِّكَ (صَلَّى اللَّهُ عَلَيْهِ وَ آلِهِ) فِي كُلِّ مَوْطِنٍ وَ مَوْقِفٍ وَقَفَ فِيهِ نَبِيُّكَ (صَلَّى اللَّهُ عَلَيْهِ وَ آلِهِ) اللَّهُمَّ الْعَنْ أَبَا سُفْيَانَ وَ مُعَاوِيَةَ وَ يَزِيدَ بْنَ مُعَاوِيَةَ عَلَيْهِمْ مِنْكَ اللَّعْنَةُ أَبَدَ الْآبِدِينَ وَ هَذَا يَوْمٌ فَرِحَتْ بِهِ آلُ زِيَادٍ وَ آلُ مَرْوَانَ بِقَتْلِهِمُ الْحُسَيْنَ صَلَوَاتُ اللَّهِ عَلَيْهِ (عَلَيْهِ السَّلاَمُ) .</p>
+  <p>اللَّهُمَّ فَضَاعِفْ عَلَيْهِمُ اللَّعْنَ مِنْكَ وَ الْعَذَابَ (الْأَلِيمَ) اللَّهُمَّ إِنِّي أَتَقَرَّبُ إِلَيْكَ فِي هَذَا الْيَوْمِ وَ فِي مَوْقِفِي هَذَا وَ أَيَّامِ حَيَاتِي بِالْبَرَاءَةِ مِنْهُمْ وَ اللَّعْنَةِ عَلَيْهِمْ وَ بِالْمُوَالاَةِ لِنَبِيِّكَ وَ آلِ نَبِيِّكَ (عَلَيْهِ وَ) عَلَيْهِمُ السَّلاَمُ</p>
+  <h3>يُقرأ مئة مرة</h3>
+  <p>اللَّهُمَّ الْعَنْ أَوَّلَ ظَالِمٍ ظَلَمَ حَقَّ مُحَمَّدٍ وَ آلِ مُحَمَّدٍ وَ آخِرَ تَابِعٍ لَهُ عَلَى ذَلِكَ اللَّهُمَّ الْعَنِ الْعِصَابَةَ الَّتِي (الَّذِينَ) جَاهَدَتِ الْحُسَيْنَ وَ شَايَعَتْ وَ بَايَعَتْ وَ تَابَعَتْ (تَايَعَتْ) عَلَى قَتْلِهِ اللَّهُمَّ الْعَنْهُمْ جَمِيعاً</p>
+  <h3>يُقرأ مئة مرة</h3>
+  <p>السَّلاَمُ عَلَيْكَ يَا أَبَا عَبْدِ اللَّهِ وَ عَلَى الْأَرْوَاحِ الَّتِي حَلَّتْ بِفِنَائِكَ عَلَيْكَ مِنِّي سَلاَمُ اللَّهِ أَبَداً مَا بَقِيتُ وَ بَقِيَ اللَّيْلُ وَ النَّهَارُ وَ لاَ جَعَلَهُ اللَّهُ آخِرَ الْعَهْدِ مِنِّي لِزِيَارَتِكُمْ (لِزِيَارَتِكَ) السَّلاَمُ عَلَى الْحُسَيْنِ وَ عَلَى عَلِيِّ بْنِ الْحُسَيْنِ (وَ عَلَى أَوْلاَدِ الْحُسَيْنِ ) وَ عَلَى أَصْحَابِ الْحُسَيْنِ</p>
+  <h3>ثم تقول</h3>
+  <p>اللَّهُمَّ خُصَّ أَنْتَ أَوَّلَ ظَالِمٍ بِاللَّعْنِ مِنِّي وَ ابْدَأْ بِهِ أَوَّلاً ثُمَّ (الْعَنِ) الثَّانِيَ وَ الثَّالِثَ وَ الرَّابِعَ اللَّهُمَّ الْعَنْ يَزِيدَ خَامِساً وَ الْعَنْ عُبَيْدَ اللَّهِ بْنَ زِيَادٍ وَ ابْنَ مَرْجَانَةَ وَ عُمَرَ بْنَ سَعْدٍ وَ شِمْراً وَ آلَ أَبِي سُفْيَانَ وَ آلَ زِيَادٍ وَ آلَ مَرْوَانَ إِلَى يَوْمِ الْقِيَامَةِ</p>
+  <h3>ثم تسجد وتقول</h3>
+  <p>اللَّهُمَّ لَكَ الْحَمْدُ حَمْدَ الشَّاكِرِينَ لَكَ عَلَى مُصَابِهِمْ الْحَمْدُ لِلَّهِ عَلَى عَظِيمِ رَزِيَّتِي اللَّهُمَّ ارْزُقْنِي شَفَاعَةَ الْحُسَيْنِ يَوْمَ الْوُرُودِ وَ ثَبِّتْ لِي قَدَمَ صِدْقٍ عِنْدَكَ مَعَ الْحُسَيْنِ وَ أَصْحَابِ الْحُسَيْنِ الَّذِينَ بَذَلُوا مُهَجَهُمْ دُونَ الْحُسَيْنِ عليه السلام</p>
+   <div class="ashura-ornament" aria-hidden="true">❖</div>
+   <footer><a href="https://github.com/aminpaydar/Mafatih/blob/c42111338f0fccd95ec3d164ed3650c222761938/mafatih-server/chapters.json" target="_blank" rel="noopener noreferrer">النسخة الرقمية لمفاتيح الجنان · زيارة عاشوراء المعروفة</a></footer>
+  </div>
+ </div>
+</dialog>
+<script>
+ const ashuraDialog=document.getElementById('ashuraDialog');
+ document.getElementById('ashuraOpen').addEventListener('click',()=>{
+  ashuraDialog.showModal();
+  ashuraDialog.querySelector('.ashura-reader').scrollTop=0;
+ });
+</script>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -389,6 +443,7 @@ function show(t){if(!user)return;const changed=view!==t;view=t;document.body.cla
  el('nav').innerHTML=useTabs.map(([k,n,ic,c])=>`<button class="${k===act?'active':''}" onclick="show('${k}')" ${k===act?'aria-current="page"':''}><span class="ic">${svg(ic)}</span>${n}${c?`<span class="dot">${c}</span>`:''}</button>`).join('');
  for(const k of ['home','zahra','tasks','points','more','achieve','history','admin','qada'])el(k).classList.toggle('hidden',k!==t);
  ({home:renderHome,zahra:()=>{renderZahra();zFlush()},tasks:renderTasks,points:renderPoints,more:renderMore,achieve:renderAchieve,history:renderHistory,admin:renderAdmin,qada:renderQada}[t]||renderHome)();
+ el('ashuraOpen').classList.toggle('hidden',t!=='home');
  if(changed)window.scrollTo(0,0)}
 function renderMore(){const adm=isAdmin(user)?pendingAdmin():0;
  el('more').innerHTML=`<h2 style="margin:6px 2px 12px">المزيد</h2><div class="menu-list"><button onclick="show('achieve')"><span>إنجازاتي · القرآن والتعلّم والدورات</span><span>‹</span></button>${isKid(user)?`<button onclick="show('tasks')"><span>مهامي</span><span>‹</span></button>`:''}<button onclick="show('qada')"><span>قضاء الصلاة <small class="muted">· خاص بك</small></span><span>‹</span></button><button onclick="show('history')"><span>سجل الأيام</span><span>‹</span></button>${isAdmin(user)?`<button onclick="show('admin')"><span>إدارة العائلة${adm?`<span class="badge">${adm}</span>`:''}</span><span>‹</span></button>`:''}<button onclick="logout()"><span>تغيير الحساب</span><span>‹</span></button><button class="danger" onclick="familySignOut()"><span>خروج من حساب العائلة على هذا الهاتف</span><span>‹</span></button></div><p class="muted" style="margin-top:14px">${h(auth.currentUser?.email||'')}</p>`}
