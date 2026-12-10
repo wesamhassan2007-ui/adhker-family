@@ -178,6 +178,22 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 .ashura-ornament::before,.ashura-ornament::after{content:'';flex:1;border-top:1px solid #c5a45c}
 .ashura-reader footer{font-size:.86rem;color:#655134}
 .ashura-reader a{color:#614112}
+
+.rajab-open{width:100%;margin-bottom:12px;background:#fffaf0;border-color:#dccdb4;color:#2e2b23;font-weight:700}
+.rajab-dialog{width:min(92vw,460px);max-height:88vh;max-height:88dvh;padding:0;border:1px solid #dccdb4;border-radius:22px;background:#fffaf0;color:#2e2b23}
+.rajab-dialog::backdrop{background:#24221888}
+.rajab-dialog h2{margin:0 0 8px;color:#2e2b23}
+.rajab-dialog p{margin:0;color:#625747}
+.rajab-panel{padding:18px}
+.rajab-choices{display:grid;gap:9px;margin-top:14px}
+.rajab-dialog button{min-height:44px;padding:9px 12px;background:#f3ead8;border-color:#dccdb4;color:#2e2b23}
+.rajab-dialog button[data-rajab-choice]{display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:start}
+.rajab-prayer{font-size:1.1rem;line-height:2;margin-top:12px}
+.rajab-prayer p{color:inherit}
+.rajab-prayer p+p{margin-top:12px}
+.rajab-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.rajab-actions button{flex:1 1 auto}
+.rajab-dialog #rajabDone{background:#185b55;border-color:#185b55;color:#fff}
 </style></head>
 <body>
 <header id="hdr"><svg class="pat" aria-hidden="true"><defs><pattern id="tile" width="44" height="44" patternUnits="userSpaceOnUse"><rect x="13" y="13" width="18" height="18" fill="none" stroke="#3FB8AE" stroke-opacity="0.2" stroke-width="1.2"/><rect x="13" y="13" width="18" height="18" fill="none" stroke="#3FB8AE" stroke-opacity="0.2" stroke-width="1.2" transform="rotate(45 22 22)"/></pattern><pattern id="tilek" width="44" height="44" patternUnits="userSpaceOnUse"><rect x="13" y="13" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2"/><rect x="13" y="13" width="18" height="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.2" transform="rotate(45 22 22)"/></pattern></defs><rect width="100%" height="100%" fill="url(#tile)"/></svg>
@@ -198,7 +214,7 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 <p class="muted">إذا أنشأت حساباً جديداً، استعمل بريده وكلمة سره على أجهزة العائلة الأخرى. هذا حساب مشترك، وليس حساباً محمياً ومستقلاً لكل فرد.</p>
 </section>
 <section id="login" class="card hidden"><h2>اختر حسابك</h2><div class="grid people-grid" id="people"></div><label for="pin">رمز الدخول (4 أرقام)</label><input id="pin" class="wide" type="password" inputmode="numeric" maxlength="4" placeholder="••••"><button class="primary" onclick="login()">دخول</button><p class="muted">عند أول دخول تختار رمزاً من 4 أرقام. بعدها يتذكّر الهاتف آخر من دخل ويفتح عليه مباشرة.</p></section>
-<section id="app" class="hidden"><button id="ashuraOpen" class="ashura-open" type="button" aria-haspopup="dialog" aria-controls="ashuraDialog">زيارة عاشوراء</button><section id="home"></section><section id="zahra" class="hidden"></section><section id="tasks" class="hidden"></section><section id="points" class="hidden"></section><section id="more" class="hidden"></section><section id="achieve" class="hidden"></section><section id="history" class="hidden"></section><section id="admin" class="hidden"></section><section id="qada" class="hidden"></section></section>
+<section id="app" class="hidden"><button id="ashuraOpen" class="ashura-open" type="button" aria-haspopup="dialog" aria-controls="ashuraDialog">زيارة عاشوراء</button><button id="rajabOpen" class="rajab-open hidden" type="button" aria-haspopup="dialog" aria-controls="rajabDialog">أدعية شهر رجب</button><section id="home"></section><section id="zahra" class="hidden"></section><section id="tasks" class="hidden"></section><section id="points" class="hidden"></section><section id="more" class="hidden"></section><section id="achieve" class="hidden"></section><section id="history" class="hidden"></section><section id="admin" class="hidden"></section><section id="qada" class="hidden"></section></section>
 </main>
 <nav id="nav" class="hidden" aria-label="التنقل"></nav>
 <div id="message" role="status" aria-live="polite"></div>
@@ -241,6 +257,31 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
   ashuraDialog.querySelector('.ashura-reader').scrollTop=0;
  });
 </script>
+<dialog id="rajabDialog" class="rajab-dialog" aria-labelledby="rajabTitle" lang="ar" dir="rtl">
+ <section id="rajabMenu" class="rajab-panel">
+  <h2 id="rajabTitle">أدعية شهر رجب</h2>
+  <p id="rajabCount"></p>
+  <div class="rajab-choices">
+   <button type="button" data-rajab-choice="hope"><span>يا مَنْ أَرْجُوهُ لِكُلِّ خَيْرٍ</span><span aria-hidden="true">‹</span></button>
+   <button type="button" data-rajab-choice="visitors"><span>خابَ الْوافِدُونَ عَلى غَيْرِكَ</span><span aria-hidden="true">‹</span></button>
+   <button type="button" data-rajab-skip>متابعة إلى أذكاري</button>
+  </div>
+ </section>
+ <section id="rajabReader" class="rajab-panel hidden">
+  <h2 id="rajabPrayerTitle" tabindex="-1"></h2>
+   <article class="rajab-prayer" data-rajab-text="hope" hidden>
+    <p>يا مَنْ أَرْجُوهُ لِكُلِّ خَيْرٍ،<br>وَآمَنُ سَخَطَهُ عِنْدَ كُلِّ شَرٍّ،<br>يا مَنْ يُعْطِي الْكَثِيرَ بِالْقَلِيلِ،<br>يا مَنْ يُعْطِي مَنْ سَأَلَهُ،<br>يا مَنْ يُعْطِي مَنْ لَمْ يَسْأَلْهُ<br>وَمَنْ لَمْ يَعْرِفْهُ تَحَنُّنًا مِنْهُ وَرَحْمَةً،<br>أَعْطِنِي بِمَسْأَلَتِي إِيّاكَ<br>جَمِيعَ خَيْرِ الدُّنْيا وَجَمِيعَ خَيْرِ الآخِرَةِ،<br>وَاصْرِفْ عَنِّي بِمَسْأَلَتِي إِيّاكَ<br>جَمِيعَ شَرِّ الدُّنْيا وَشَرِّ الآخِرَةِ،<br>فَإِنَّهُ غَيْرُ مَنْقُوصٍ ما أَعْطَيْتَ،<br>وَزِدْنِي مِنْ فَضْلِكَ يا كَرِيمُ.</p>
+    <p>يا ذَا الْجَلالِ وَالإِكْرامِ،<br>يا ذَا النَّعْماءِ وَالْجُودِ،<br>يا ذَا الْمَنِّ وَالطَّوْلِ،<br>حَرِّمْ شَيْبَتِي عَلَى النّارِ.</p>
+   </article>
+   <article class="rajab-prayer" data-rajab-text="visitors" hidden>
+    <p>خابَ الْوافِدُونَ عَلى غَيْرِكَ،<br>وَخَسِرَ الْمُتَعَرِّضُونَ إِلّا لَكَ،<br>وَضاعَ الْمُلِمُّونَ إِلّا بِكَ،<br>وَأَجْدَبَ الْمُنْتَجِعُونَ إِلّا مَنِ انْتَجَعَ فَضْلَكَ،<br>بابُكَ مَفْتُوحٌ لِلرّاغِبِينَ،<br>وَخَيْرُكَ مَبْذُولٌ لِلطّالِبِينَ،<br>وَفَضْلُكَ مُباحٌ لِلسّائِلِينَ،<br>وَنَيْلُكَ مُتاحٌ لِلآمِلِينَ،<br>وَرِزْقُكَ مَبْسُوطٌ لِمَنْ عَصاكَ،<br>وَحِلْمُكَ مُعْتَرِضٌ لِمَنْ ناواكَ،<br>عادَتُكَ الإِحْسانُ إِلَى الْمُسِيئِينَ،<br>وَسَبِيلُكَ الإِبْقاءُ عَلَى الْمُعْتَدِينَ،<br>اللَّهُمَّ فَاهْدِنِي هُدَى الْمُهْتَدِينَ،<br>وَارْزُقْنِي اجْتِهادَ الْمُجْتَهِدِينَ،<br>وَلا تَجْعَلْنِي مِنَ الْغافِلِينَ الْمُبْعَدِينَ،<br>وَاغْفِرْ لِي يَوْمَ الدِّينِ.</p>
+   </article>
+  <div class="rajab-actions">
+   <button type="button" id="rajabDone">تمّت القراءة</button>
+   <button type="button" data-rajab-skip>لم أقرأ</button>
+  </div>
+ </section>
+</dialog>
 <script type="module">
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-app.js';
 import {getAuth,onAuthStateChanged,createUserWithEmailAndPassword,signInWithEmailAndPassword,signOut} from 'https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js';
@@ -256,6 +297,10 @@ const KIDS=MEMBERS.filter(m=>!ADMINS.includes(m));
 const WALLET_MEMBERS=[...KIDS,'ماما'];
 const EMOJI={'بابا':'👨','ماما':'🌷','علي':'👦','يسرى':'🌸','زهراء':'🌼','بتول':'🌺'};
 const KEY='family_adhkar_v1',TZ='Africa/Abidjan',LAST='adhkar_last_member';
+const RAJAB_MEMBERS=['ماما','بابا','زهراء','يسرى','علي'];
+const RAJAB_POINTS=5,RAJAB_LIMIT=3,RAJAB_WINDOW=24*60*60*1000;
+const rajabCalendar=new Intl.DateTimeFormat('en-u-ca-islamic-umalqura',{month:'numeric',timeZone:TZ});
+const rajabNumber=new Intl.NumberFormat('ar');
 const RATE=1000;                 // كل 1000 نقطة = 1 دولار في المحفظة
 const PTS={goal:10,zahra:5,allDay:10,streak:50,surah:50,stars:50};
 const STAR_DAY=5,STAR_WEEK=5;
@@ -393,7 +438,7 @@ function renderHero(){const hd=el('hdr');hd.classList.toggle('withphoto',!!famil
  let dt='';try{dt=new Intl.DateTimeFormat('ar-u-nu-latn',{timeZone:TZ,weekday:'long',day:'numeric',month:'long'}).format(new Date())}catch{}
  let hj='';try{hj=new Intl.DateTimeFormat('ar-u-ca-islamic-umalqura-nu-latn',{timeZone:TZ,day:'numeric',month:'long'}).format(new Date())}catch{}
  el('heroWho').innerHTML=`${avatars[user]?`<img class="hav" src="${avatars[user]}" alt="">`:`<span class="hav">${h(initial(user))}</span>`}<div style="min-width:0"><b>${hr<12?'صباح الخير':'مساء الخير'} يا ${h(user)}</b><small>${h(dt)}${hj?' · '+h(hj):''}</small></div>`}
-async function initializeFamily(credential){const g=++generation;if(unsubscribe){unsubscribe();unsubscribe=null}unsubMedia.forEach(f=>f());unsubMedia=[];cloudReady=false;familyRef=null;user=null;autoTried=false;clearCelebration();el('app').classList.add('hidden');el('login').classList.add('hidden');
+async function initializeFamily(credential){const g=++generation;if(unsubscribe){unsubscribe();unsubscribe=null}unsubMedia.forEach(f=>f());unsubMedia=[];cloudReady=false;familyRef=null;user=null;autoTried=false;el('rajabDialog').close();clearCelebration();el('app').classList.add('hidden');el('login').classList.add('hidden');
 if(!credential){db=empty();avatars={};familyPhoto=null;applyHero();el('familyAuth').classList.remove('hidden');el('nav').classList.add('hidden');renderHero();return}
 el('familyAuth').classList.add('hidden');status('جار التحميل…');
 try{
@@ -430,9 +475,9 @@ function rerenderNow(){if(!user)return;
 // ===== اختيار الشخص =====
 function drawPeople(){el('people').innerHTML=MEMBERS.map(m=>`<button class="${m===selected?'primary':''}" onclick="selectPerson('${m}')">${avatars[m]?`<img class="avatar" src="${avatars[m]}" alt="صورة ${h(m)}">`:`<span class="avatar placeholder">${h(initial(m))}</span>`}<span>${m}${isAdmin(m)?' 👑':''}</span></button>`).join('')}
 function selectPerson(m){if(!MEMBERS.includes(m))return;selected=m;drawPeople()}
-function enter(m){user=m;try{localStorage.setItem(LAST,m)}catch{}el('login').classList.add('hidden');el('app').classList.remove('hidden');el('nav').classList.remove('hidden');show('home');maybeCelebrateGift()}
+function enter(m){user=m;try{localStorage.setItem(LAST,m)}catch{}el('login').classList.add('hidden');el('app').classList.remove('hidden');el('nav').classList.remove('hidden');show('home');if(isRajab())openRajab();maybeCelebrateGift()}
 async function login(){if(!cloudReady)return alert('انتظر تحميل البيانات');const p=el('pin').value;if(!/^\d{4}$/.test(p))return alert('أدخل 4 أرقام');if(db.pins[selected]&&db.pins[selected]!==p)return alert('رمز غير صحيح');if(!db.pins[selected]){if(!confirm('تعيين هذا الرمز لملف '+selected+'؟\nتنبيه: رمز PIN ليس بديلاً عن كلمة سر حساب العائلة.'))return;const sel=selected;const ok=await mutate(s=>{if(s.pins[sel]&&s.pins[sel]!==p)throw Error('سبق إعداد رمز مختلف لهذا الملف');s.pins[sel]=p});if(!ok)return;}el('pin').value='';enter(selected)}
-function logout(){if(bc)closeBC();clearCelebration();user=null;try{localStorage.removeItem(LAST)}catch{}el('pin').value='';el('app').classList.add('hidden');el('nav').classList.add('hidden');renderHero();window.scrollTo(0,0);el('login').classList.remove('hidden');drawPeople()}
+function logout(){if(bc)closeBC();el('rajabDialog').close();clearCelebration();user=null;try{localStorage.removeItem(LAST)}catch{}el('pin').value='';el('app').classList.add('hidden');el('nav').classList.add('hidden');renderHero();window.scrollTo(0,0);el('login').classList.remove('hidden');drawPeople()}
 function pendingAdmin(){return db.rewards.filter(r=>r.status==='req').length+db.subs.filter(x=>x.status==='pending').length+db.claims.filter(c=>c.status==='pending'&&(c.day===day()||c.tid)).length}
 function show(t){if(!user)return;const changed=view!==t;view=t;document.body.classList.toggle('kid',isKid(user));document.body.classList.toggle('simple',isSimple(user));renderHero();
  const offers=db.rewards.filter(r=>r.m===user&&r.status==='offer').length,adm=isAdmin(user)?pendingAdmin():0;
@@ -444,7 +489,78 @@ function show(t){if(!user)return;const changed=view!==t;view=t;document.body.cla
  for(const k of ['home','zahra','tasks','points','more','achieve','history','admin','qada'])el(k).classList.toggle('hidden',k!==t);
  ({home:renderHome,zahra:()=>{renderZahra();zFlush()},tasks:renderTasks,points:renderPoints,more:renderMore,achieve:renderAchieve,history:renderHistory,admin:renderAdmin,qada:renderQada}[t]||renderHome)();
  el('ashuraOpen').classList.toggle('hidden',t!=='home');
+ el('rajabOpen').classList.toggle('hidden',t!=='home'||!RAJAB_MEMBERS.includes(user));
  if(changed)window.scrollTo(0,0)}
+function isRajab(now=Date.now()){
+ return rajabCalendar.formatToParts(now).some(part=>part.type==='month'&&part.value==='7');
+}
+function recentRajabReads(s,m,now){
+ const reads=s.settings.rajabReads?.[m];
+ return Array.isArray(reads)?reads.filter(t=>Number.isFinite(t)&&t>now-RAJAB_WINDOW):[];
+}
+function awardRajabRead(s,m,now,prayer){
+ const recent=recentRajabReads(s,m,now);
+ if(recent.length>=RAJAB_LIMIT)return 0;
+ s.settings.rajabReads={...s.settings.rajabReads,[m]:[...recent,now]};
+ addPts(s,m,RAJAB_POINTS,'قراءة دعاء رجب: '+prayer,'rajab');
+ if(m==='بابا')s.points[m]=(Number(s.points[m])||0)+RAJAB_POINTS;
+ return recent.length+1;
+}
+function openRajab(){
+ const dialog=el('rajabDialog');
+ if(!RAJAB_MEMBERS.includes(user)||dialog.open)return;
+ const remaining=recentRajabReads(db,user,Date.now()).length;
+ el('rajabCount').textContent=isRajab()?'قراءات بنقاط خلال ٢٤ ساعة: '+rajabNumber.format(remaining)+' من ٣':'الدعاءان متاحان للقراءة، والنقاط تُحتسب في شهر رجب.';
+ el('rajabMenu').classList.remove('hidden');
+ el('rajabReader').classList.add('hidden');
+ dialog.setAttribute('aria-labelledby','rajabTitle');
+ dialog.showModal();
+ dialog.scrollTop=0;
+}
+function closeRajab(){
+ el('rajabDialog').close();
+ show('home');
+}
+el('rajabOpen').addEventListener('click',openRajab);
+el('rajabDialog').addEventListener('close',()=>{if(user)maybeCelebrateGift()});
+for(const button of document.querySelectorAll('[data-rajab-skip]')){
+ button.addEventListener('click',closeRajab);
+}
+for(const button of document.querySelectorAll('[data-rajab-choice]')){
+ button.addEventListener('click',()=>{
+  const dialog=el('rajabDialog');
+  const count=recentRajabReads(db,user,Date.now()).length;
+  for(const text of dialog.querySelectorAll('[data-rajab-text]')){
+   text.hidden=text.dataset.rajabText!==button.dataset.rajabChoice;
+  }
+  const title=el('rajabPrayerTitle');
+  title.textContent=button.firstElementChild.textContent;
+  el('rajabDone').textContent=isRajab()&&count<RAJAB_LIMIT?'تمّت القراءة · +٥ نقاط':'تمّت القراءة';
+  el('rajabMenu').classList.add('hidden');
+  el('rajabReader').classList.remove('hidden');
+  dialog.setAttribute('aria-labelledby','rajabPrayerTitle');
+  dialog.scrollTop=0;
+  title.focus({preventScroll:true});
+ });
+}
+el('rajabDone').addEventListener('click',async()=>{
+ const m=user,g=generation,now=Date.now(),button=el('rajabDone');
+ if(!RAJAB_MEMBERS.includes(m)||button.disabled)return;
+ if(!isRajab(now)){closeRajab();flash('تمّت القراءة');return}
+ const prayer=el('rajabPrayerTitle').textContent;
+ button.disabled=true;
+ let count=0;
+ try{
+  const ok=await mutate(s=>{
+   if(g!==generation||user!==m)throw Error('تغيّر الملف أثناء الحفظ');
+   count=awardRajabRead(s,m,now,prayer);
+  });
+  if(!ok||g!==generation||user!==m)return;
+  closeRajab();
+  const messages=['','قرأت اليوم مرة واحدة','قرأت اليوم مرتين','قرأت اليوم ثلاث مرات'];
+  flash(count?messages[count]+' · أُضيفت ٥ نقاط'+(count===RAJAB_LIMIT?'، وصلت لحدّ المكافأة':''):'تمّت القراءة · وصلت لحدّ النقاط خلال ٢٤ ساعة');
+ }finally{button.disabled=false}
+});
 function renderMore(){const adm=isAdmin(user)?pendingAdmin():0;
  el('more').innerHTML=`<h2 style="margin:6px 2px 12px">المزيد</h2><div class="menu-list"><button onclick="show('achieve')"><span>إنجازاتي · القرآن والتعلّم والدورات</span><span>‹</span></button>${isKid(user)?`<button onclick="show('tasks')"><span>مهامي</span><span>‹</span></button>`:''}<button onclick="show('qada')"><span>قضاء الصلاة <small class="muted">· خاص بك</small></span><span>‹</span></button><button onclick="show('history')"><span>سجل الأيام</span><span>‹</span></button>${isAdmin(user)?`<button onclick="show('admin')"><span>إدارة العائلة${adm?`<span class="badge">${adm}</span>`:''}</span><span>‹</span></button>`:''}<button onclick="logout()"><span>تغيير الحساب</span><span>‹</span></button><button class="danger" onclick="familySignOut()"><span>خروج من حساب العائلة على هذا الهاتف</span><span>‹</span></button></div><p class="muted" style="margin-top:14px">${h(auth.currentUser?.email||'')}</p>`}
 function sec(id,title,body,badge){return `<details class="card sec" ${openSecs.has(id)?'open':''} ontoggle="secT('${id}',this.open)"><summary><span>${title}${badge?`<span class="badge">${badge}</span>`:''}</span></summary>${body}</details>`}
@@ -554,7 +670,7 @@ function rewardsHTML(){const mine=db.rewards.filter(r=>r.m===user).slice(0,15);
 
 // ===== السجل =====
 function ledgerHTML(list,showName){if(!list.length)return '<p class="muted">لا شيء بعد.</p>';return list.map(e=>`<div class="lrow"><span>${showName?av(e.m)+'<b>'+h(e.m)+'</b> · ':''}${h(e.r)}<small class="muted">${h(e.day||'')}</small></span><b class="${e.usd?'usd':e.d>0?'plus':'minus'}">${e.usd?(e.usd>0?'+$'+e.usd:'−$'+(-e.usd)):(e.d>0?'+':'')+fmt(e.d)}</b></div>`).join('')}
-function renderPoints(){let html='';
+function renderPoints(){let html=user==='بابا'&&db.points[user]?`<div class="card">نقاط أدعية رجب: <b>${fmt(db.points[user])}</b></div>`:'';
  const offers=db.rewards.filter(r=>r.m===user&&r.status==='offer').length;
  if(isKid(user)){const p=Number(db.points[user]||0),w=walletBalance(db,user);html+=`<div class="card darkcard" style="text-align:start">${PAT}<div style="position:relative"><small style="color:#B9C6E4">رصيدي</small><div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:'Reem Kufi',sans-serif;font-size:60px;line-height:1.1;color:#D6A940">${fmt(p)}</span><span>نقطة</span></div><p class="muted" style="margin:8px 0 0">باقي في المحفظة الآن <b style="color:#fff">${formatBalance(w)}</b></p></div></div>`}
  else html+=kpis();
@@ -742,7 +858,7 @@ function clearCelebration(){
  el('cel').classList.add('hidden');
 }
 function maybeCelebrateGift(){
- if(!auth.currentUser||!cloudReady||!WALLET_MEMBERS.includes(user)||
+ if(el('rajabDialog').open||!auth.currentUser||!cloudReady||!WALLET_MEMBERS.includes(user)||
     !el('cel').classList.contains('hidden'))return;
  const count=(db.settings.familyWalletGiftAdded?1:0)+(Number(db.settings.walletGiftCounts?.[user])||0);
  if(!count)return;
