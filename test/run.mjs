@@ -10,6 +10,7 @@ class Client{constructor(){this.cookie=''}
 const ABC='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 function setCode(name,code){const hash=createHash('sha256').update(code).digest('base64').replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
  execSync(`npx wrangler d1 execute adhker-family --local --command "UPDATE members SET setup='${hash}', setup_exp=${Date.now()+36e5}, pw=NULL, fails=0, locked_until=0 WHERE name='${name}'"`,{stdio:'ignore',env:{...process.env,WRANGLER_SEND_METRICS:'false'}})}
+await fetch(BASE+"/api/me").catch(()=>{}); // ينشئ الجداول عند أول طلب
 execSync(`npx wrangler d1 execute adhker-family --local --command "DELETE FROM state; DELETE FROM media; DELETE FROM sessions; DELETE FROM ip_fails; DELETE FROM vault_parts; DELETE FROM vault_versions;"`,{stdio:'ignore'});
 const names=['بابا','ماما','علي','يسرى','زهراء','بتول'];const C={};
 for(const [i,n] of names.entries()){setCode(n,'TESTCODE'+ABC[i]+ABC[i]);}

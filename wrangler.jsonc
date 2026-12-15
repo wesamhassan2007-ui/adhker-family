@@ -12,9 +12,10 @@
     {
       "binding": "DB",
       "database_name": "adhker-family",
-      "database_id": "356dc186-e1f6-42de-862b-4dbdebe588c6",
       "migrations_dir": "migrations"
     }
   ],
+  // بصمة رمز أول دخول لبابا (ليست الرمز نفسه)
+  "vars": { "BOOTSTRAP_HASH": "IqhS2kpj9ToNnu0gse1ssr5c0ng3owzM4vPj3NDfCow" },
   "observability": { "enabled": true }
 }

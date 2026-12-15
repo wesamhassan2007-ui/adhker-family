@@ -2,6 +2,7 @@
 // لا توجد أي كلمة سر أو مفتاح داخل هذا الملف.
 import {MEMBERS,isAdmin,normalize,empty,runAction,viewFor,ActError,isObj} from '../public/logic.js';
 import {vaultRoute,VAULT_MEMBERS} from './vault.js';
+import {SCHEMA} from './schema.js';
 
 const SESSION_DAYS=120;
 const COOKIE='__Host-fam';
@@ -207,9 +208,30 @@ async function api(req,env,url){
   return err('غير موجود',404);
 }
 
+// تجهيز القاعدة مرة لكل نسخة من الخادم: إنشاء الجداول إن لم تكن موجودة،
+// ورمز أول دخول لبابا (مرة واحدة فقط) من بصمة BOOTSTRAP_HASH. البصمة لا تكشف الرمز.
+let ready=null;
+async function ensureDb(env){
+  if(!ready)ready=(async()=>{
+    await env.DB.batch(SCHEMA.map(s=>env.DB.prepare(s)));
+    const h=env.BOOTSTRAP_HASH;
+    if(typeof h==='string'&&h.length>20){
+      const done=await env.DB.prepare("SELECT v FROM meta WHERE k='bootstrap'").first();
+      if(!done){
+        await env.DB.batch([
+          env.DB.prepare("UPDATE members SET setup=?,setup_exp=? WHERE name='بابا' AND pw IS NULL AND setup IS NULL").bind(h,Date.now()+7*864e5),
+          env.DB.prepare("INSERT OR IGNORE INTO meta(k,v) VALUES('bootstrap',?)").bind(String(Date.now()))
+        ]);
+      }
+    }
+  })().catch(e=>{ready=null;throw e});
+  return ready;
+}
+
 export default {
   async fetch(req,env){
     const url=new URL(req.url);
+    if(url.pathname.startsWith('/api/')||url.pathname==='/vault'||url.pathname.startsWith('/vault/'))await ensureDb(env);
     if(url.pathname.startsWith('/api/')){
       try{return await api(req,env,url)}
       catch(e){if(e instanceof ActError)return err(e.message,e.status);console.error(e);return err('خطأ في الخادم',500)}
