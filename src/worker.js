@@ -187,9 +187,10 @@ async function api(req,env,url){
   if(path==='/password'&&method==='POST')return changePassword(req,env,me);
   if(path==='/state'&&method==='GET'){
     const r=await env.DB.prepare('SELECT v FROM state WHERE id=1').first();
-    if(!r)return json({v:0,state:null,empty:true});
+    const who={name:me,admin:isAdmin(me)};
+    if(!r)return json({v:0,state:null,empty:true,me:who});
     if(url.searchParams.get('v')===String(r.v))return json({v:r.v,same:true});
-    const cur=await loadState(env);return json({v:cur.v,state:viewFor(cur.state,me)});
+    const cur=await loadState(env);return json({v:cur.v,state:viewFor(cur.state,me),me:who});
   }
   if(path==='/act'&&method==='POST')return act(req,env,me);
   const mm=/^\/media\/([A-Za-z0-9_]+)$/.exec(path);
@@ -211,8 +212,11 @@ async function api(req,env,url){
 // تجهيز القاعدة مرة لكل نسخة من الخادم: إنشاء الجداول إن لم تكن موجودة،
 // ورمز أول دخول لبابا (مرة واحدة فقط) من بصمة BOOTSTRAP_HASH. البصمة لا تكشف الرمز.
 let ready=null;
+const SCHEMA_ID=String(SCHEMA.join('|').split('').reduce((h,ch)=>(h*31+ch.charCodeAt(0))|0,7));
 async function ensureDb(env){
   if(!ready)ready=(async()=>{
+    // القاعدة جاهزة من قبل؟ سؤال واحد خفيف بدل إنشاء كل الجداول (فتح أسرع)
+    try{const r=await env.DB.prepare("SELECT v FROM meta WHERE k='schema'").first();if(r&&r.v===SCHEMA_ID)return}catch{}
     await env.DB.batch(SCHEMA.map(s=>env.DB.prepare(s)));
     const h=env.BOOTSTRAP_HASH;
     if(typeof h==='string'&&h.length>20){
@@ -224,6 +228,7 @@ async function ensureDb(env){
         ]);
       }
     }
+    await env.DB.prepare("INSERT OR REPLACE INTO meta(k,v) VALUES('schema',?)").bind(SCHEMA_ID).run();
   })().catch(e=>{ready=null;throw e});
   return ready;
 }

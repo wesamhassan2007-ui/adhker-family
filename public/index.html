@@ -1,4 +1,4 @@
-<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1C2E5A"><title>أذكار عائلتنا</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet"><style>
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1C2E5A"><title>أذكار عائلتنا</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Reem+Kufi:wght@500;700&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><style>
 :root{--lapis:#1C2E5A;--night:#0F1A36;--deep:#13234A;--line2:#2E4478;--tq:#1F9A93;--tq-d:#136F6A;--tq-l:#E2F3F1;--gold:#D6A940;--gold-d:#8A6516;--gold-l:#FBF6EA;--ground:#F1F4F2;--line:#DCE3E0;--line-l:#EDF1EF;--ink:#0F1A36;--mute:#4A5878;--neg:#A63B34;--wa:#1F7A4D;font-family:'IBM Plex Sans Arabic',Tahoma,Arial,sans-serif;color:var(--ink);background:var(--ground)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--ground);min-height:100vh;padding-bottom:calc(86px + env(safe-area-inset-bottom));-webkit-text-size-adjust:100%}
@@ -356,9 +356,9 @@ async function api(path,opt={}){
 async function boot(){
  if(/vault=denied/.test(location.search)){history.replaceState(null,'','/');setTimeout(()=>flash('خزانة الوثائق لبابا وماما فقط'),600)}
  status('جار الاتصال…');let me=null;
- try{me=await api('/api/me')}catch(e){if(e.status!==401){status('⚠️ لا يوجد اتصال');setTimeout(boot,4000);return}}
- if(!me){showLogin();return}
- await startApp(me.name);
+ try{me=await api('/api/state')}catch(e){if(e.status!==401){status('⚠️ لا يوجد اتصال');setTimeout(boot,4000);return}}
+ if(!me||!me.me){showLogin();return}
+ await startApp(me.me.name,me);
 }
 function showLogin(){el('login').classList.remove('hidden');el('app').classList.add('hidden');el('nav').classList.add('hidden');el('migrate').classList.add('hidden');status('غير مسجّل');try{const m=localStorage.getItem(LAST);if(MEMBERS.includes(m))selected=m}catch{}drawPeople()}
 function drawPeople(){el('people').innerHTML=MEMBERS.map(m=>`<button class="${m===selected?'primary':''}" onclick="selectPerson('${m}')"><span class="avatar placeholder">${h(initial(m))}</span><span>${m}${isAdmin(m)?' 👑':''}</span></button>`).join('');el('pwBox').classList.toggle('hidden',!selected||setupMode);el('setupBox').classList.toggle('hidden',!selected||!setupMode)}
@@ -370,9 +370,9 @@ async function doLogin(){const pw=el('lPass').value;if(!selected)return;if(!pw){
 async function doSetup(){const code=el('lCode').value.trim(),a=el('lNew').value,b=el('lNew2').value;if(!selected)return;
  if(!code){el('authMessage').textContent='اكتب الرمز';return}if(a.length<6){el('authMessage').textContent='كلمة السر 6 أحرف على الأقل';return}if(a!==b){el('authMessage').textContent='كلمتا السر غير متطابقتين';return}
  try{const r=await api('/api/setup',{method:'POST',body:{name:selected,code,password:a}});for(const i of ['lCode','lNew','lNew2'])el(i).value='';setupMode=false;try{localStorage.setItem(LAST,r.name)}catch{}flash('حُفظت كلمة السر');await startApp(r.name)}catch(e){el('authMessage').textContent=e.message}}
-async function startApp(name){
+async function startApp(name,pre){
  el('login').classList.add('hidden');status('جار التحميل…');
- const r=await api('/api/state');
+ const r=pre||await api('/api/state');
  if(r.empty){
   if(isAdmin(name)){user=null;el('migrate').classList.remove('hidden');el('migrateWho').textContent=name;status('بانتظار نقل البيانات');return}
   el('login').classList.remove('hidden');el('authMessage').textContent='التطبيق ينتظر أن ينقل بابا أو ماما البيانات. جرّب لاحقاً.';status('بانتظار البيانات');return}
