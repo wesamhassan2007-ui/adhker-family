@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+*.vault
+*.bundle
+adhkar-backup-*.json
+adhkar-firebase-backup-*.json
+test-results/
