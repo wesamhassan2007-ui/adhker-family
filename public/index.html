@@ -114,6 +114,19 @@ details.sec>summary{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size
 .menu-list{display:flex;flex-direction:column;gap:8px}.menu-list button{display:flex;justify-content:space-between;align-items:center;min-height:56px;font-size:16px;text-align:start;border-radius:16px}
 #viewer{position:fixed;inset:0;z-index:95;background:#000d;display:flex;align-items:center;justify-content:center;padding:14px}#viewer img{max-width:100%;max-height:90vh;border-radius:12px}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}#cel .cs,#cel .cmed{animation:none}}
+#bday{position:fixed;inset:0;z-index:90;background:radial-gradient(circle at 50% 30%,#3a2a6b,#14183a 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;overflow:hidden}
+#bday canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#bday .bdin{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:440px}
+#bday h1{color:#FFD56B;font-size:clamp(30px,9vw,44px);margin:0;line-height:1.3}#bday p{margin:0;font-size:19px;color:#EDE7FF;line-height:1.7}
+#bday .bdbox{font-size:120px;line-height:1;background:none;border:none;cursor:pointer;animation:bdshake 1.4s ease-in-out infinite;filter:drop-shadow(0 10px 30px #ffd56b66)}
+#bday .bdcake{font-size:96px;line-height:1;animation:pop .7s ease-out both}
+#bday .bdusd{font-family:'Reem Kufi',sans-serif;font-size:clamp(44px,14vw,64px);color:#FFD56B;margin:4px 0;animation:pop .8s .3s ease-out both}
+#bday .bdwal{padding:8px 18px;border-radius:22px;background:#ffffff1f;color:#fff;font-size:16px}
+#bday .cbtn{margin-top:14px}#bday .bdagain{background:none;border:1px solid #ffffff55;color:#fff;border-radius:22px;min-height:44px;padding:0 18px;font-size:16px}
+#bday .bln{position:absolute;bottom:-90px;font-size:48px;animation:bdfloat linear infinite}
+@keyframes bdshake{0%,100%{transform:rotate(0) scale(1)}20%{transform:rotate(-8deg) scale(1.05)}40%{transform:rotate(8deg) scale(1.05)}60%{transform:rotate(-4deg)}80%{transform:rotate(4deg)}}
+@keyframes bdfloat{to{transform:translateY(-130vh) rotate(12deg)}}
+@media(prefers-reduced-motion:reduce){#bday .bdbox,#bday .bln{animation:none}}
 .darkcard .pat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .darkcard .beads{gap:3px}.darkcard .beads i{width:12px;height:12px}
 .rem{flex-wrap:wrap}.rem .info{flex:1 1 calc(100% - 64px)}.rem .info small{white-space:normal}.rem>.pill{margin-inline-start:auto}.rem>button{margin-inline-start:auto}.rem>.pill+button{margin-inline-start:0}
@@ -247,7 +260,7 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 </main>
 <nav id="nav" class="hidden" aria-label="التنقل"></nav>
 <div id="message" role="status" aria-live="polite"></div>
-<div id="bc" class="hidden"></div><div id="cel" class="hidden" role="dialog" aria-label="إنجاز"></div><div id="viewer" class="hidden" onclick="this.classList.add('hidden')"></div>
+<div id="bc" class="hidden"></div><div id="cel" class="hidden" role="dialog" aria-label="إنجاز"></div><div id="bday" class="hidden" role="dialog" aria-label="عيد ميلاد سعيد"></div><div id="viewer" class="hidden" onclick="this.classList.add('hidden')"></div>
 <dialog id="ashuraDialog" class="ashura-dialog" aria-labelledby="ashuraTitle" lang="ar" dir="rtl">
  <div class="ashura-frame">
   <header class="ashura-header">
@@ -684,6 +697,17 @@ async function addFamilyWalletGift(){
   if(await act('walletGift',{to:selected}))flash('أُضيفت هدية بابا إلى المحفظة 🎁');
  }finally{sendingWalletGift=false}
 }
+let sendingBirthday=false;
+async function sendBirthday(){
+ if(user!=='بابا'||sendingBirthday)return;
+ const to=el('bdTo').value,usd=toNum(el('bdUsd').value);
+ if(!WALLET_MEMBERS.includes(to))return;
+ if(!Number.isInteger(usd)||usd<1||usd>1000)return alert('اكتب المبلغ بالدولار (من 1 إلى 1000)');
+ const old=db.settings.birthdays?.[to];
+ if(!confirm((old&&!old.seen?'في مفاجأة لـ'+to+' لسّا ما شافها. ':'')+'إضافة '+usd+' دولار لمحفظة '+to+' مع احتفال عيد الميلاد؟'))return;
+ sendingBirthday=true;
+ try{if(await act('birthday',{to,usd}))flash('🎂 انضافت الهدية، والاحتفال جاهز لـ'+to)}finally{sendingBirthday=false}
+}
 async function payout(m){
  const dollars=toNum(el('po_'+m).value),cents=Math.round(dollars*100);
  if(!Number.isSafeInteger(cents)||cents<1||dollars!==cents/100||dollars>100000)return alert('اكتب مبلغاً بالسنتات الكاملة');
@@ -720,7 +744,7 @@ function renderAdmin(){if(!isAdmin(user))return;const t=day();
  html+=sec('task','المهام',`<label for="tIcon">الصورة (للصغار)</label><select id="tIcon" class="wide">${picOptions('')}</select><label for="tTitle">المهمة</label><input id="tTitle" class="wide" maxlength="120" placeholder="مثلاً: سقاية الزرع"><div class="row"><label style="flex:1">لمن<select id="tMember" class="wide">${MEMBERS.map(m=>`<option>${m}</option>`).join('')}</select></label><label style="flex:1">النوع<select id="tType" class="wide">${Object.entries(TTYPE).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select></label></div><div class="row"><label style="flex:1">النقاط<input id="tPts" type="text" inputmode="numeric" value="10" class="wide"></label><label style="flex:1">الموعد (لمرة واحدة)<input id="tDue" type="date" class="wide"></label></div><button class="primary" style="margin-top:8px" onclick="addTask()">إضافة المهمة</button><h4>كل المهام</h4>${db.tasks.map(x=>`<div class="row between item"><span>${(x.done||{})[tKey(x)]?'✓':'○'} <b>${h(x.title)}</b> <small class="muted">${h(x.m)} · ${TTYPE[x.type]||''} · +${x.pts}${x.due?' · '+h(x.due):''}</small></span><button class="danger" onclick="delTask('${h(x.id)}')">حذف</button></div>`).join('')||'<p class="muted">لا مهام بعد.</p>'}`);
  const qm=db.quran[quranMember]||{};
  html+=sec('quran','حفظ القرآن',chips(quranMember,'setQuranMember',MEMBERS)+`<div class="chips"><button class="${quranMode==='new'?'on':''}" onclick="setQuranMode('new')">حفظ جديد (+${PTS.surah})</button><button class="${quranMode==='old'?'on':''}" onclick="setQuranMode('old')">محفوظة من قبل (بلا نقاط)</button></div><p>${h(quranMember)}: ${Object.keys(qm).length} من 114 · <span class="pill">جديدة</span> <span class="pill" style="background:#FBF6EA;color:#6B5320">سابقة</span></p><div class="surahs">${SURAHS.map((n,i)=>`<button class="${qm[i]?(qm[i].p?'s-new':'s-old'):''}" onclick="toggleSurah('${quranMember}',${i})">${i+1}. ${n}</button>`).join('')}</div>`);
- html+=sec('wallet','المحفظة',WALLET_MEMBERS.map(m=>`<div class="star-row"><span>${av(m)}<b>${h(m)}</b> · ${fmt(db.points[m]||0)} نقطة · <b class="usd">${formatBalance(walletBalance(db,m))}</b></span><span class="row"><input id="po_${m}" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:80px" placeholder="$" aria-label="مبلغ الصرف لـ${m}"><button onclick="payout('${m}')">صرف</button></span></div>`).join('')+`<p class="muted">كل ${fmt(RATE)} نقطة تساوي دولاراً، وتظهر قيمتها في المحفظة من أول نقطة. اضغط «صرف» عندما تعطيه المبلغ نقداً.</p>`+(user==='بابا'?`<div class="row"><label>هدية من بابا<select id="walletGiftRecipient"><option value="all">ماما وكل الأولاد</option>${WALLET_MEMBERS.map(m=>`<option value="${h(m)}">${h(m)}</option>`).join('')}</select></label><button class="primary" onclick="addFamilyWalletGift()">أضف هدية ٥ دولارات</button></div>`:''));
+ html+=sec('wallet','المحفظة',WALLET_MEMBERS.map(m=>`<div class="star-row"><span>${av(m)}<b>${h(m)}</b> · ${fmt(db.points[m]||0)} نقطة · <b class="usd">${formatBalance(walletBalance(db,m))}</b></span><span class="row"><input id="po_${m}" type="number" min="0.01" step="0.01" inputmode="decimal" style="width:80px" placeholder="$" aria-label="مبلغ الصرف لـ${m}"><button onclick="payout('${m}')">صرف</button></span></div>`).join('')+`<p class="muted">كل ${fmt(RATE)} نقطة تساوي دولاراً، وتظهر قيمتها في المحفظة من أول نقطة. اضغط «صرف» عندما تعطيه المبلغ نقداً.</p>`+(user==='بابا'?`<div class="row"><label>هدية من بابا<select id="walletGiftRecipient"><option value="all">ماما وكل الأولاد</option>${WALLET_MEMBERS.map(m=>`<option value="${h(m)}">${h(m)}</option>`).join('')}</select></label><button class="primary" onclick="addFamilyWalletGift()">أضف هدية ٥ دولارات</button></div><div class="row" style="margin-top:10px"><label>🎂 مفاجأة عيد ميلاد<select id="bdTo">${WALLET_MEMBERS.map(m=>`<option value="${h(m)}"${m==='يسرى'?' selected':''}>${h(m)}</option>`).join('')}</select></label><label>المبلغ $<input id="bdUsd" type="number" min="1" max="1000" step="1" inputmode="numeric" value="100" style="width:80px"></label><button class="primary" onclick="sendBirthday()">أرسل المفاجأة</button></div><p class="muted">تُضاف الهدية للمحفظة فوراً، وأول ما يفتح التطبيق يطلع له احتفال مع أغنية عيد الميلاد، مرة وحدة بس.</p>`:''));
  html+=sec('fam','هدف العائلة',`<label for="fgTitle">الهدف</label><input id="fgTitle" class="wide" value="${h(db.familyGoal.title)}"><label for="fgTarget">النقاط المطلوبة</label><input id="fgTarget" type="number" min="1" value="${db.familyGoal.target}"><div class="row" style="margin-top:10px"><button class="primary" onclick="saveFamGoal(false)">حفظ</button><button onclick="saveFamGoal(true)">بدء هدف جديد من الصفر</button></div><p class="muted">مجموع نقاط العائلة منذ البداية: ${fmt(db.familyTotal)}.</p>`);
  html+=sec('group','رسالة للمجموعة',`<div class="chips"><button onclick="setGM('adhkar')">تذكير بالأذكار</button><button onclick="setGM('goal')">رصيد الهدف</button><button onclick="setGM('enter')">ادخلوا التطبيق</button><button onclick="setGM('summary')">ملخص اليوم</button></div><label for="gmText">الرسالة</label><textarea id="gmText" maxlength="1500" placeholder="اكتب رسالة أو اختر واحدة جاهزة"></textarea><button class="wa wide" style="margin-top:8px" onclick="sendGM()">أرسل على واتساب</button><p class="muted">يفتح واتساب والرسالة جاهزة، فتختار مجموعة العائلة وتضغط إرسال.</p><label for="glink">رابط دعوة المجموعة (اختياري)</label><div class="row"><input id="glink" dir="ltr" style="flex:1" value="${h(db.settings.groupLink||'')}" placeholder="https://chat.whatsapp.com/..."><button onclick="saveGroupLink()">حفظ</button>${db.settings.groupLink?'<button onclick="openGroup()">افتح المجموعة</button>':''}</div>`);
  html+=sec('goals','أهداف الأذكار',`<button class="primary" onclick="goalForm()">إضافة هدف جديد</button><div id="formarea"></div>${db.goals.map(g=>`<div class="item"><strong>${h(g.name)}</strong><p style="margin:4px 0">${g.target} ${h(g.unit)} · ${h(g.frequency)} · +${goalPts(g)} عند الإتمام</p><p class="muted" style="margin:4px 0">${g.members.map(h).join('، ')}</p><div class="row"><button onclick="goalForm('${h(g.id)}')">تعديل</button><button class="danger" onclick="removeGoal('${h(g.id)}')">حذف</button></div></div>`).join('')}<h4>متابعة اليوم</h4><div class="tablewrap"><table><thead><tr><th>الاسم</th><th>الأهداف</th><th>النسبة</th><th>الزهراء</th><th>واتساب</th></tr></thead><tbody>${MEMBERS.map(m=>{const gs=memberGoals(db,m),n=gs.filter(g=>val(m,g)>=g.target).length;return `<tr><td>${m}</td><td>${n}/${gs.length}</td><td>${gs.length?Math.round(n/gs.length*100):0}%</td><td>${zRounds(m)}/${ZAHRA_TARGET}</td><td><button onclick="wa('${m}')" aria-label="واتساب ${m}">واتساب</button></td></tr>`}).join('')}</tbody></table></div>`);
@@ -785,7 +809,8 @@ function clearCelebration(){
 }
 function maybeCelebrateGift(){
  if(el('rajabDialog').open||!user||!cloudReady||!WALLET_MEMBERS.includes(user)||
-    !el('cel').classList.contains('hidden'))return;
+    !el('cel').classList.contains('hidden')||!el('bday').classList.contains('hidden'))return;
+ if(maybeBirthday())return;
  const count=(db.settings.familyWalletGiftAdded?1:0)+(Number(db.settings.walletGiftCounts?.[user])||0);
  if(!count)return;
  const legacyKey=KEY+'|walletGiftSeen|'+(db.settings.legacyUid||'cf')+'|'+user;
@@ -800,6 +825,49 @@ function maybeCelebrateGift(){
  celQ.push({gift:true,title:'بابا أضاف ٥ دولارات إلى رصيدك!',sub:'هدية من بابا'});
  showCel();
 }
+// ===== مفاجأة عيد الميلاد =====
+const bdShown=new Set();let bdAudio=null,bdRaf=0,bdNow=null;
+function maybeBirthday(){
+ const b=db.settings.birthdays?.[user];
+ if(!b||b.seen||!b.id||bdShown.has(b.id))return false;
+ bdShown.add(b.id);bdNow=b;
+ el('bday').innerHTML=`<div class="bdin"><h1>${h(user)}، عندك مفاجأة! </h1><button class="bdbox" onclick="openBirthday()" aria-label="افتحي الهدية">🎁</button><p>اضغطي على الهدية لتفتحيها</p></div>`;
+ el('bday').classList.remove('hidden');el('bday').querySelector('.bdbox').focus();
+ return true}
+function openBirthday(){const b=bdNow;if(!b)return;
+ const bal=walletBalance(db,user);
+ el('bday').innerHTML=`<canvas id="bdCanvas"></canvas>${['🎈','🎈','🎉','🎈','💖','🎈','🎊','🎈'].map((x,i)=>`<span class="bln" aria-hidden="true" style="left:${5+i*12}%;animation-duration:${7+(i%3)*2}s;animation-delay:${i*.6}s">${x}</span>`).join('')}
+ <div class="bdin"><div class="bdcake" aria-hidden="true">🎂</div><h1>Happy Birthday<br>كل عام وأنتِ بخير يا ${h(user)}!</h1>
+ <p>بابا أعطاكِ هدية عيد ميلادك 🎁</p><div class="bdusd">$${fmt(b.usd)}</div><p>وانضافت لمحفظتك ❤️</p>
+ <span class="bdwal">محفظتي الآن · ${formatBalance(bal)}</span>
+ <button class="bdagain" onclick="bdSing()">🎵 اسمعي الأغنية مرة ثانية</button>
+ <button class="cbtn" onclick="closeBirthday()">شكراً يا بابا! ❤️</button></div>`;
+ vib([80,50,80,50,300]);bdSing();bdConfetti()}
+function bdSing(){try{
+ const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+ if(bdAudio){bdAudio.close().catch(()=>{})}
+ const ctx=bdAudio=new AC(),out=ctx.createGain();out.gain.value=.35;out.connect(ctx.destination);
+ const N={C4:261.63,E4:329.63,F4:349.23,G4:392,A4:440,B4:493.88,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+ // لحن «عيد ميلاد سعيد» (ملكية عامة)، يُعزف من المتصفح بلا ملفات
+ const tune=[['G4',.75],['G4',.25],['A4',1],['G4',1],['C5',1],['B4',2],['G4',.75],['G4',.25],['A4',1],['G4',1],['D5',1],['C5',2],
+  ['G4',.75],['G4',.25],['G5',1],['E5',1],['C5',1],['B4',1],['A4',2],['F5',.75],['F5',.25],['E5',1],['C5',1],['D5',1],['C5',3]];
+ const beat=.42;let t=ctx.currentTime+.15;
+ const note=(f,start,len,type,vol)=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(vol,start+.03);g.gain.exponentialRampToValueAtTime(.001,start+len);o.connect(g);g.connect(out);o.start(start);o.stop(start+len+.05)};
+ for(const [n,d] of tune){const len=d*beat;note(N[n],t,len*.95,'triangle',.6);note(N[n]*2,t,len*.6,'sine',.12);t+=len}
+ // بيانو خفيف بالخلفية
+ const chords=[[0,'C4'],[3,'G4'],[6,'G4'],[9,'C4'],[12,'C4'],[15,'F4'],[18,'C4'],[21,'G4'],[22.5,'C4']];
+ for(const [b,n] of chords)note(N[n]/2,ctx.currentTime+.15+b*beat,beat*3,'sine',.25);
+}catch(e){console.warn(e)}}
+function bdConfetti(){const c=el('bdCanvas');if(!c)return;const x=c.getContext('2d'),dpr=devicePixelRatio||1;
+ const W=c.width=innerWidth*dpr,H=c.height=innerHeight*dpr;if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const cols=['#FFD56B','#FF6FA8','#6FD3FF','#9BFF8A','#C49BFF','#FFFFFF'];
+ const P=Array.from({length:160},()=>({x:Math.random()*W,y:-Math.random()*H,vx:(Math.random()-.5)*2*dpr,vy:(2+Math.random()*3)*dpr,s:(5+Math.random()*7)*dpr,r:Math.random()*6,vr:(Math.random()-.5)*.2,c:cols[Math.random()*cols.length|0]}));
+ const end=performance.now()+12000;cancelAnimationFrame(bdRaf);
+ const step=now=>{x.clearRect(0,0,W,H);for(const p of P){p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;if(p.y>H&&now<end){p.y=-20;p.x=Math.random()*W}x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);x.restore()}
+  if(P.some(p=>p.y<=H))bdRaf=requestAnimationFrame(step)};bdRaf=requestAnimationFrame(step)}
+async function closeBirthday(){const b=bdNow;bdNow=null;cancelAnimationFrame(bdRaf);if(bdAudio){bdAudio.close().catch(()=>{});bdAudio=null}
+ el('bday').classList.add('hidden');el('bday').innerHTML='';
+ if(b)await act('birthdaySeen',{id:b.id},true);maybeCelebrateGift()}
 function celebrate(title,sub,pts){if(!user||!isKid(user)){flash(title);return}celQ.push({title,sub,pts});if(el('cel').classList.contains('hidden'))showCel()}
 function showCel(){const c=celQ.shift();if(!c){el('cel').classList.add('hidden');maybeCelebrateGift();return}const balance=walletBalance(db,user)+(c.pts||0);
  const spots=[[8,8,22],[82,10,30],[15,30,16],[78,36,20],[5,50,26],[88,56,14],[38,6,14],[60,4,18],[22,66,14],[74,72,22],[10,84,18],[86,84,16],[46,62,12],[64,24,12]],cols=['#FFD56B','#3FB8AE','#FFFFFF','#D6A940'];
@@ -883,6 +951,6 @@ function renderHistory(){const dates=Array.from({length:14},(_,i)=>addDays(day()
 
 Object.assign(window,{claimTask,setPics,claimBeh,decideClaim,bcAdd,bcAddInput,setSimple,simpleTasbih,showCel,qTap,qUndo,qEdit,saveQadaOwed,sendRem,sendGroup,sendGM,setGM,openGroup,saveGroupLink,groupSummary,closeGoalForm,selectPerson,doLogin,doSetup,showSetup,changeMyPassword,savePwDialog,makeCode,signoutMember,restoreBackup,importFirebase,logout,el,show,secT,add,manual,saveReminder,goalForm,saveGoal,removeGoal,wa,setPermission,
  openBC,closeBC,bcTap,bcUndo,zTap,zUndo,zReset,zRoundFix,toggleTask,addTask,delTask,giveStar,takeStar,requestReward,offerReward,setReward,acceptReward,
- submitWork,decideSub,viewCert,setAvatar,removeAvatar,setFamilyPhoto,removeFamilyPhoto,behave,unbehave,manualPts,toggleSurah,payout,addFamilyWalletGift,saveFamGoal,savePhones,saveBehaviors,setAdminMember,setQuranMember,setQuranMode});
+ submitWork,decideSub,viewCert,setAvatar,removeAvatar,setFamilyPhoto,removeFamilyPhoto,behave,unbehave,manualPts,toggleSurah,payout,addFamilyWalletGift,sendBirthday,openBirthday,closeBirthday,bdSing,saveFamGoal,savePhones,saveBehaviors,setAdminMember,setQuranMember,setQuranMode});
 boot();
 </script></body></html>

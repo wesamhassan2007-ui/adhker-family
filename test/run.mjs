@@ -38,6 +38,15 @@ ok(r.status===200&&r.data.state.points['علي']===140,'علي أتمّ ذكره
 for(const [a,args] of [['manualPts',{m:'علي',n:1000,sign:1,r:'x'}],['payout',{m:'علي',cents:100}],['walletGift',{to:'all'}],['behave',{m:'علي',bid:'b1'}],['saveGoal',{name:'x',target:1,unit:'مرة',frequency:'يومي',members:['علي'],pts:9999}],['addTask',{title:'x',m:'علي',type:'once',pts:1000}],['phones',{phones:{}}],['toggleSurah',{m:'علي',i:1,mode:'new'}]]){
  r=await C['علي'].req('/api/act',{method:'POST',body:{name:a,args}});ok(r.status===403,'علي ممنوع من: '+a)}
 r=await C['ماما'].req('/api/act',{method:'POST',body:{name:'walletGift',args:{to:'all'}}});ok(r.status===403,'هدية المحفظة لبابا فقط');
+r=await C['ماما'].req('/api/act',{method:'POST',body:{name:'birthday',args:{to:'يسرى',usd:100}}});ok(r.status===403,'مفاجأة عيد الميلاد لبابا فقط');
+r=await C['بابا'].req('/api/act',{method:'POST',body:{name:'birthday',args:{to:'يسرى',usd:5000}}});ok(r.status===400,'مبلغ عيد الميلاد له حدّ');
+{const before=(await C['يسرى'].req('/api/state')).data.state.wallet['يسرى']||0;
+r=await C['بابا'].req('/api/act',{method:'POST',body:{name:'birthday',args:{to:'يسرى',usd:100}}});const bd=r.data.state.settings.birthdays['يسرى'];
+ok(r.status===200&&r.data.state.wallet['يسرى']===before+100&&bd.seen===false,'بابا أضاف 100$ لمحفظة يسرى مع مفاجأة عيد الميلاد');
+await C['علي'].req('/api/act',{method:'POST',body:{name:'birthdaySeen',args:{id:bd.id}}});
+ok((await C['يسرى'].req('/api/state')).data.state.settings.birthdays['يسرى'].seen===false,'علي لا يستطيع إخفاء مفاجأة يسرى');
+r=await C['يسرى'].req('/api/act',{method:'POST',body:{name:'birthdaySeen',args:{id:bd.id}}});
+ok(r.data.state.settings.birthdays['يسرى'].seen===true&&r.data.state.wallet['يسرى']===before+100,'يسرى شافت المفاجأة مرة وحدة والمبلغ ما تكرر')}
 r=await C['علي'].req('/api/act',{method:'POST',body:{name:'count',args:{gid:'s',n:1e12}}});ok(r.status===400,'أعداد غير منطقية مرفوضة');
 r=await C['بابا'].req('/api/act',{method:'POST',body:{name:'manualPts',args:{m:'علي',n:5,sign:1,r:'مكافأة'}}});ok(r.status===200&&r.data.state.points['علي']===145,'بابا أضاف نقاط يدوية');
 r=await C['علي'].req('/api/act',{method:'POST',body:{name:'giveStar',args:{to:'يسرى'}}});ok(r.status===200,'علي أعطى يسرى نجمة');
