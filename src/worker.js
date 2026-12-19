@@ -167,7 +167,7 @@ async function exportData(env,me){
 }
 
 async function membersInfo(env){
-  const rows=(await env.DB.prepare('SELECT m.name,m.pw IS NOT NULL AS has_pw,m.setup_exp,(SELECT COUNT(*) FROM sessions s WHERE s.name=m.name AND s.exp>?) AS devices FROM members m').bind(Date.now()).all()).results;
+  const rows=(await env.DB.prepare('SELECT m.name,m.pw IS NOT NULL AS has_pw,m.setup_exp,(SELECT COUNT(*) FROM sessions s WHERE s.name=m.name AND s.exp>? AND substr(s.id,1,2)<>?) AS devices FROM members m').bind(Date.now(),'h:').all()).results;
   return json(MEMBERS.map(n=>{const r=rows.find(x=>x.name===n)||{};return{name:n,hasPassword:!!r.has_pw,codeActive:(r.setup_exp||0)>Date.now(),devices:r.devices||0}}));
 }
 
@@ -185,6 +185,13 @@ async function api(req,env,url){
   if(!me)return err('سجّل الدخول',401);
   if(path==='/me')return json({name:me,admin:isAdmin(me)});
   if(path==='/password'&&method==='POST')return changePassword(req,env,me);
+  // فتح «مشروعي للتفوق» بلا كلمة سر: رابط لمرة وحدة بيخلص بعد دقيقة. id بيبلّش بـ h: فما بينفع كجلسة هون.
+  if(path==='/handoff/tafawuq'&&method==='POST'){
+    const t=b64u(rand(32)),now=Date.now();
+    await env.DB.prepare('INSERT INTO sessions(id,name,exp,created,ua) VALUES(?,?,?,?,?)').bind('h:'+await sha256(t),me,now+6e4,now,'handoff:tafawuq').run();
+    await audit(env,me,'handoff:tafawuq');
+    return json({url:(env.TAFAWUQ_URL||'https://tafawuq-study.wesamhassan2007.workers.dev')+'/#h='+t});
+  }
   if(path==='/state'&&method==='GET'){
     const r=await env.DB.prepare('SELECT v FROM state WHERE id=1').first();
     const who={name:me,admin:isAdmin(me)};

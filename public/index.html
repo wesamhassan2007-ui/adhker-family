@@ -366,6 +366,8 @@ async function api(path,opt={}){
  let d=null;try{d=await r.json()}catch{}
  if(!r.ok){const e=new Error((d&&d.error)||'تعذّر الاتصال');e.status=r.status;if(r.status===401&&user&&path!=='/api/password')location.reload();throw e}
  return d}
+const GO_STUDY=/[?&]go=tafawuq(&|$)/.test(location.search);
+async function openStudy(){try{status('جار فتح مشروعي للتفوق…');const r=await api('/api/handoff/tafawuq',{method:'POST'});if(r&&r.url){location.assign(r.url);return true}}catch(e){flash(e.message||'تعذّر فتح مشروعي للتفوق')}return false}
 async function boot(){
  if(/vault=denied/.test(location.search)){history.replaceState(null,'','/');setTimeout(()=>flash('خزانة الوثائق لبابا وماما فقط'),600)}
  status('جار الاتصال…');let me=null;
@@ -384,6 +386,7 @@ async function doSetup(){const code=el('lCode').value.trim(),a=el('lNew').value,
  if(!code){el('authMessage').textContent='اكتب الرمز';return}if(a.length<6){el('authMessage').textContent='كلمة السر 6 أحرف على الأقل';return}if(a!==b){el('authMessage').textContent='كلمتا السر غير متطابقتين';return}
  try{const r=await api('/api/setup',{method:'POST',body:{name:selected,code,password:a}});for(const i of ['lCode','lNew','lNew2'])el(i).value='';setupMode=false;try{localStorage.setItem(LAST,r.name)}catch{}flash('حُفظت كلمة السر');await startApp(r.name)}catch(e){el('authMessage').textContent=e.message}}
 async function startApp(name,pre){
+ if(GO_STUDY&&!startApp.went){startApp.went=true;history.replaceState(null,'','/');if(await openStudy())return}
  el('login').classList.add('hidden');status('جار التحميل…');
  const r=pre||await api('/api/state');
  if(r.empty){
@@ -540,7 +543,7 @@ el('rajabDone').addEventListener('click',async()=>{
  }finally{button.disabled=false}
 });
 function renderMore(){const adm=isAdmin(user)?pendingAdmin():0;
- el('more').innerHTML=`<h2 style="margin:6px 2px 12px">المزيد</h2><div class="menu-list"><button onclick="show('achieve')"><span>إنجازاتي · القرآن والتعلّم والدورات</span><span>‹</span></button>${isKid(user)?`<button onclick="show('tasks')"><span>مهامي</span><span>‹</span></button>`:''}<button onclick="show('qada')"><span>قضاء الصلاة <small class="muted">· خاص بك</small></span><span>‹</span></button><button onclick="show('history')"><span>سجل الأيام</span><span>‹</span></button>${isAdmin(user)?`<button onclick="show('admin')"><span>إدارة العائلة${adm?`<span class="badge">${adm}</span>`:''}</span><span>‹</span></button>`:''}${isAdmin(user)?`<a class="menu-link" href="/vault/"><span>🗄️ خزانة الوثائق</span><span>‹</span></a>`:''}<button onclick="changeMyPassword()"><span>تغيير كلمة السر</span><span>‹</span></button><button class="danger" onclick="logout()"><span>تسجيل الخروج من هذا الجهاز</span><span>‹</span></button></div><p class="muted" style="margin-top:14px">داخل باسم ${h(user)}</p>`}
+ el('more').innerHTML=`<h2 style="margin:6px 2px 12px">المزيد</h2><div class="menu-list"><button onclick="openStudy()"><span>📚 مشروعي للتفوق · الدراسة</span><span>‹</span></button><button onclick="show('achieve')"><span>إنجازاتي · القرآن والتعلّم والدورات</span><span>‹</span></button>${isKid(user)?`<button onclick="show('tasks')"><span>مهامي</span><span>‹</span></button>`:''}<button onclick="show('qada')"><span>قضاء الصلاة <small class="muted">· خاص بك</small></span><span>‹</span></button><button onclick="show('history')"><span>سجل الأيام</span><span>‹</span></button>${isAdmin(user)?`<button onclick="show('admin')"><span>إدارة العائلة${adm?`<span class="badge">${adm}</span>`:''}</span><span>‹</span></button>`:''}${isAdmin(user)?`<a class="menu-link" href="/vault/"><span>🗄️ خزانة الوثائق</span><span>‹</span></a>`:''}<button onclick="changeMyPassword()"><span>تغيير كلمة السر</span><span>‹</span></button><button class="danger" onclick="logout()"><span>تسجيل الخروج من هذا الجهاز</span><span>‹</span></button></div><p class="muted" style="margin-top:14px">داخل باسم ${h(user)}</p>`}
 function sec(id,title,body,badge){return `<details class="card sec" ${openSecs.has(id)?'open':''} ontoggle="secT('${id}',this.open)"><summary><span>${title}${badge?`<span class="badge">${badge}</span>`:''}</span></summary>${body}</details>`}
 function secT(id,o){o?openSecs.add(id):openSecs.delete(id)}
 
