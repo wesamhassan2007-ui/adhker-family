@@ -29,10 +29,10 @@ const ZAHRA=[{t:'اللهُ أكبر',n:34},{t:'الحمدُ لله',n:33},{t:'�
 const defaults=[{id:'s',name:'الصلاة على محمد وآل محمد',target:100,unit:'مرة',frequency:'يومي',members:[...MEMBERS],owner:'بابا'},{id:'i',name:'الاستغفار',target:400,unit:'مرة',frequency:'يومي',members:[...MEMBERS],owner:'بابا'},{id:'q',name:'قراءة القرآن الكريم',target:10,unit:'آيات',frequency:'يومي',members:[...MEMBERS],owner:'بابا'}];
 
 // ===== شكل البيانات =====
-const OBJ=['counts','pins','permissions','reminders','phones','points','wallet','behaviorLog','settledWeeks','quran','awarded','remindSent','settings','badges','qada'];
+const OBJ=['counts','pins','permissions','reminders','phones','points','wallet','behaviorLog','settledWeeks','quran','awarded','remindSent','settings','badges','qada','study'];
 const ARR={ledger:400,stars:300,starLog:200,tasks:200,rewards:100,subs:200,behaviors:62,claims:200};
 const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
-function empty(){return{goals:structuredClone(defaults),counts:{},pins:{},permissions:{},reminders:{},phones:{},remindSent:{},settings:{},badges:{},qada:{},points:{},wallet:{},behaviorLog:{},settledWeeks:{},quran:{},awarded:{},ledger:[],claims:[],stars:[],starLog:[],tasks:[],rewards:[],subs:[],behaviors:structuredClone(DEFAULT_BEHAVIORS),familyTotal:0,familyGoal:{title:'رحلة عائلية 🚌',target:3000,base:0}}}
+function empty(){return{goals:structuredClone(defaults),counts:{},pins:{},permissions:{},reminders:{},phones:{},remindSent:{},settings:{},badges:{},qada:{},study:{},points:{},wallet:{},behaviorLog:{},settledWeeks:{},quran:{},awarded:{},ledger:[],claims:[],stars:[],starLog:[],tasks:[],rewards:[],subs:[],behaviors:structuredClone(DEFAULT_BEHAVIORS),familyTotal:0,familyGoal:{title:'رحلة عائلية 🚌',target:3000,base:0}}}
 function normalize(data){const base=empty();if(!isObj(data))return base;
   if(Array.isArray(data.goals))base.goals=data.goals.filter(g=>g&&typeof g==='object'&&typeof g.id==='string'&&typeof g.name==='string'&&Number.isInteger(g.target)&&g.target>0&&g.target<1e8&&Array.isArray(g.members)).slice(0,250);
   for(const f of OBJ)if(isObj(data[f]))base[f]={...data[f]};
@@ -47,7 +47,19 @@ function normalize(data){const base=empty();if(!isObj(data))return base;
   }
   if(Number.isFinite(data.familyTotal))base.familyTotal=data.familyTotal;
   if(isObj(data.familyGoal))base.familyGoal={...base.familyGoal,...data.familyGoal};
+  trackStudy(base);
   return base}
+// نقاط «مشروعي للتفوق» بتوصل كسطر بالسجل (k:'study') لكل ولد بكل يوم، والسجل بيحتفظ بآخر 400 سطر بس.
+// لهيك منحفظ مجموعها هون: study[الولد]={days:{اليوم:النقاط},out:المصروف منها}. الصرف والخصم بينزلوا من نقاط الأذكار أول، والباقي من الدراسة.
+function trackStudy(s){
+  for(const e of s.ledger)if(e.k==='study'&&KIDS.includes(e.m)&&typeof e.day==='string'&&Number.isFinite(e.d)){
+    const c=isObj(s.study[e.m])?s.study[e.m]:{};s.study[e.m]={...c,days:{...(isObj(c.days)?c.days:{}),[e.day]:e.d}}}
+  for(const m of KIDS){const left=studyLeft(s,m),bal=Math.max(0,Number(s.points[m])||0);
+    if(left>bal)s.study[m]={...s.study[m],out:(Number(s.study[m].out)||0)+left-bal}}}
+function studyLeft(s,m){const c=isObj(s.study[m])?s.study[m]:{};
+  return Object.values(isObj(c.days)?c.days:{}).reduce((a,n)=>a+(Number(n)||0),0)-(Number(c.out)||0)}
+// رصيد الولد مقسوم حسب مصدره: adhkar + study = total دايماً
+function pointsBySource(s,m){const total=Number(s.points[m])||0,study=Math.min(Math.max(0,studyLeft(s,m)),Math.max(0,total));return{adhkar:total-study,study,total}}
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const isAdmin=m=>ADMINS.includes(m), isKid=m=>KIDS.includes(m);
 function day(){return new Intl.DateTimeFormat('en-CA',{timeZone:TZ,year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date())}
@@ -222,9 +234,10 @@ function runAction(state,me,name,args){
  const next=normalize(state);restoreMamaPoints(next);
  const result=ACTIONS[name](next,me,isObj(args)?args:{})||{};
  for(const k of KIDS)checkBadges(next,k);
+ trackStudy(next);
  return {state:next,result};
 }
 // ما يراه كل شخص: قضاء الصلاة خاص بصاحبه، وأرقام الهواتف للأهل فقط.
 function viewFor(state,me){const v=normalize(state);delete v.pins;v.qada=isObj(v.qada[me])?{[me]:v.qada[me]}:{};if(!isAdmin(me))v.phones={};return v}
 
-export {ADMINS,MEMBERS,KIDS,WALLET_MEMBERS,EMOJI,KEY,TZ,LAST,RAJAB_MEMBERS,RAJAB_POINTS,RAJAB_LIMIT,RAJAB_WINDOW,rajabCalendar,RATE,PTS,STAR_DAY,STAR_WEEK,AI_LEVELS,COURSE_LEVELS,HOME_BEHAVIORS,DEFAULT_BEHAVIORS,SURAHS,ZAHRA,ZAHRA_TARGET,ZPROG,ZPEND,defaults,OBJ,ARR,isObj,empty,normalize,uid,isAdmin,isKid,day,addDays,weekOf,week,period,countKey,toNum,nowHM,walletBalance,walletCurrency,formatBalance,logE,addPts,restoreMamaPoints,awardZahra,goalPts,hasOrderedAdhkar,memberGoals,awardSync,isRajab,recentRajabReads,awardRajabRead,TTYPE,tKey,canGive,applyFamilyWalletGift,BADGES,checkBadges,QP,awardQada,needsSettle,settle,ActError,ACTIONS,runAction,viewFor};
+export {ADMINS,MEMBERS,KIDS,WALLET_MEMBERS,EMOJI,KEY,TZ,LAST,RAJAB_MEMBERS,RAJAB_POINTS,RAJAB_LIMIT,RAJAB_WINDOW,rajabCalendar,RATE,PTS,STAR_DAY,STAR_WEEK,AI_LEVELS,COURSE_LEVELS,HOME_BEHAVIORS,DEFAULT_BEHAVIORS,SURAHS,ZAHRA,ZAHRA_TARGET,ZPROG,ZPEND,defaults,OBJ,ARR,isObj,empty,normalize,trackStudy,pointsBySource,uid,isAdmin,isKid,day,addDays,weekOf,week,period,countKey,toNum,nowHM,walletBalance,walletCurrency,formatBalance,logE,addPts,restoreMamaPoints,awardZahra,goalPts,hasOrderedAdhkar,memberGoals,awardSync,isRajab,recentRajabReads,awardRajabRead,TTYPE,tKey,canGive,applyFamilyWalletGift,BADGES,checkBadges,QP,awardQada,needsSettle,settle,ActError,ACTIONS,runAction,viewFor};
