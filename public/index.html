@@ -107,6 +107,7 @@ details.sec>summary{font-family:'Reem Kufi',sans-serif;font-weight:700;font-size
 .surahs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:420px;overflow:auto;padding:2px}.surahs button{padding:6px 4px;font-size:13px;min-height:40px}.surahs button.s-new{background:var(--tq-l);border-color:var(--tq);color:var(--tq-d)}.surahs button.s-old{background:var(--gold-l);border-color:#D9C48E;color:#6B5320}
 .task{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line-l);margin:0;font-weight:500}.task input{width:26px;height:26px;min-height:0;flex:none;accent-color:var(--tq)}.task .t{flex:1}.task.done .t strong{text-decoration:line-through;opacity:.6}
 .item{border:1px solid var(--line);border-radius:16px;padding:12px;margin:8px 0;background:#fff}
+.src-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.src h4{margin:0 0 6px;display:flex;align-items:center;gap:6px}.src-box,.src-sum{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:9px 12px;border-radius:12px;margin-bottom:6px}.src-box b,.src-sum b{font-family:'Reem Kufi',sans-serif;font-size:20px}.src-box{background:#FBF6EA;color:#6B5320}.src-box.study{background:#efeafc;color:#4d3a99}.src-sum{border-top:2px solid var(--line-l);border-radius:0;margin:0}
 .star-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line-l);flex-wrap:wrap}
 .stars-big{display:flex;gap:8px;margin:8px 0}.stars-big svg{width:38px;height:38px}
 .rem{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin:8px 0}.rem .info{flex:1;min-width:0}.rem .info small{display:block;white-space:pre-line}
@@ -326,7 +327,7 @@ body.simple{background:#FBF6EA}body.simple #hdr{display:none}.shome{display:flex
 </dialog>
 <script type="module">
 import * as L from '/logic.js';
-const {ADMINS,MEMBERS,KIDS,WALLET_MEMBERS,EMOJI,KEY,TZ,LAST,RAJAB_MEMBERS,RAJAB_POINTS,RAJAB_LIMIT,RAJAB_WINDOW,rajabCalendar,RATE,PTS,STAR_DAY,STAR_WEEK,AI_LEVELS,COURSE_LEVELS,SURAHS,ZAHRA,ZAHRA_TARGET,ZPROG,ZPEND,isObj,empty,normalize,uid,isAdmin,isKid,day,addDays,weekOf,week,period,countKey,toNum,nowHM,walletBalance,formatBalance,goalPts,hasOrderedAdhkar,memberGoals,isRajab,recentRajabReads,TTYPE,tKey,canGive,BADGES,QP,needsSettle}=L;
+const {ADMINS,MEMBERS,KIDS,WALLET_MEMBERS,EMOJI,KEY,TZ,LAST,RAJAB_MEMBERS,RAJAB_POINTS,RAJAB_LIMIT,RAJAB_WINDOW,rajabCalendar,RATE,PTS,STAR_DAY,STAR_WEEK,AI_LEVELS,COURSE_LEVELS,SURAHS,ZAHRA,ZAHRA_TARGET,ZPROG,ZPEND,isObj,empty,normalize,uid,isAdmin,isKid,day,addDays,weekOf,week,period,countKey,toNum,nowHM,walletBalance,pointsBySource,formatBalance,goalPts,hasOrderedAdhkar,memberGoals,isRajab,recentRajabReads,TTYPE,tKey,canGive,BADGES,QP,needsSettle}=L;
 const rajabNumber=new Intl.NumberFormat('ar');
 
 
@@ -639,10 +640,11 @@ function rewardsHTML(){const mine=db.rewards.filter(r=>r.m===user).slice(0,15);
 
 // ===== السجل =====
 function ledgerHTML(list,showName){if(!list.length)return '<p class="muted">لا شيء بعد.</p>';return list.map(e=>`<div class="lrow"><span>${showName?av(e.m)+'<b>'+h(e.m)+'</b> · ':''}${h(e.r)}<small class="muted">${h(e.day||'')}</small></span><b class="${e.usd?'usd':e.d>0?'plus':'minus'}">${e.usd?(e.usd>0?'+$'+e.usd:'−$'+(-e.usd)):(e.d>0?'+':'')+fmt(e.d)}</b></div>`).join('')}
+function sourcesHTML(){return `<div class="card"><h3 style="margin-top:0">نقاط كل ولد من وين؟</h3><div class="src-grid">${KIDS.map(m=>{const p=pointsBySource(db,m);return `<div class="src"><h4>${av(m)}${h(m)}</h4><div class="src-box"><span>📿 الأذكار</span><b>${fmt(p.adhkar)}</b></div><div class="src-box study"><span>📚 التفوق</span><b>${fmt(p.study)}</b></div><div class="src-sum"><span>المجموع</span><b>${fmt(p.total)}</b></div></div>`}).join('')}</div><p class="muted" style="margin:10px 0 0">خانة الأذكار فيها كمان المهام والسلوك والنجوم والقرآن. نقاط التفوق محسوبة من ٢٢ كانون الأول. لما تصرف أو تخصم، بينزل من الأذكار أول.</p></div>`}
 function renderPoints(){let html=user==='بابا'&&db.points[user]?`<div class="card">نقاط أدعية رجب: <b>${fmt(db.points[user])}</b></div>`:'';
  const offers=db.rewards.filter(r=>r.m===user&&r.status==='offer').length;
  if(isKid(user)){const p=Number(db.points[user]||0),w=walletBalance(db,user);html+=`<div class="card darkcard" style="text-align:start">${PAT}<div style="position:relative"><small style="color:#B9C6E4">رصيدي</small><div style="display:flex;align-items:baseline;gap:10px"><span style="font-family:'Reem Kufi',sans-serif;font-size:60px;line-height:1.1;color:#D6A940">${fmt(p)}</span><span>نقطة</span></div><p class="muted" style="margin:8px 0 0">باقي في المحفظة الآن <b style="color:#fff">${formatBalance(w)}</b></p></div></div>`}
- else html+=kpis();
+ else html+=kpis()+sourcesHTML();
  html+=sec('stars','نجوم الأسبوع',starsHTML());
  if(isKid(user))html+=sec('rewards','جوائزي',rewardsHTML(),offers||'');
  html+=sec('ledger',isKid(user)?'سجل نقاطي':'سجل نقاط العائلة',ledgerHTML(isKid(user)?db.ledger.filter(e=>e.m===user).slice(0,40):db.ledger.slice(0,60),!isKid(user)));
